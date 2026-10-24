@@ -3,7 +3,7 @@ plugins {
   id "idea"
   id "maven-publish"
   id "net.neoforged.gradle.userdev" version "7.0.170"
-  id "com.github.johnrengelman.shadow" version "7.1.2"
+  id "com.gradleup.shadow" version "9.2.0+"
   id "me.modmuss50.mod-publish-plugin" version "2.2.1"
 }
 
@@ -13,44 +13,13 @@ group = mod_group_id
 String buildNumber = System.getenv("GITHUB_RUN_NUMBER")
 version = "${mod_version}-mc${minecraft_version}" + (buildNumber != null ? "-${buildNumber}" : "")
 
-// mod gradle
-runs {
-  configureEach {
-    systemProperty "forge.logging.markers", "REGISTRIES"
-    systemProperty "forge.logging.console.level", "debug"
-
-    modSource project.sourceSets.main
-  }
-
-  client {
-    systemProperty "forge.enabledGameTestNamespaces", project.mod_id
-  }
-
-  server {
-    systemProperty "forge.enabledGameTestNamespaces", project.mod_id
-    argument "--nogui"
-  }
-
-  gameTestServer {
-    systemProperty "forge.enabledGameTestNamespaces", project.mod_id
-  }
-
-  data {
-    argument "--all"
-    arguments.addAll "--mod", project.mod_id
-    arguments.addAll "--output", file("src/generated/resources/").getAbsolutePath()
-    arguments.addAll "--existing", file("src/main/resources/").getAbsolutePath()
-    arguments.addAll "--existing-mod", "create"
-  }
-}
-
+// dependencies
 configurations {
   additional
   implementation.extendsFrom additional
   runtimeClasspath.extendsFrom localRuntime
 }
 
-// dependencies
 repositories {
   mavenCentral()
   maven { url = "https://maven.createmod.net" } // create, flywheel, ponder
@@ -129,6 +98,41 @@ publishMods {
   }
 }
 
+// mod gradle
+runs {
+  configureEach {
+    systemProperty "forge.logging.markers", "REGISTRIES"
+    systemProperty "forge.logging.console.level", "debug"
+
+    modSource project.sourceSets.main
+
+    dependencies {
+      runtime project.configurations.additional
+    }
+  }
+
+  client {
+    systemProperty "forge.enabledGameTestNamespaces", project.mod_id
+  }
+
+  server {
+    systemProperty "forge.enabledGameTestNamespaces", project.mod_id
+    argument "--nogui"
+  }
+
+  gameTestServer {
+    systemProperty "forge.enabledGameTestNamespaces", project.mod_id
+  }
+
+  data {
+    argument "--all"
+    arguments.addAll "--mod", project.mod_id
+    arguments.addAll "--output", file("src/generated/resources/").getAbsolutePath()
+    arguments.addAll "--existing", file("src/main/resources/").getAbsolutePath()
+    arguments.addAll "--existing-mod", "create"
+  }
+}
+
 // neoforge.mods.toml
 tasks.withType(ProcessResources).configureEach {
   var replaceProperties = [
@@ -149,8 +153,14 @@ tasks.withType(ProcessResources).configureEach {
 // java
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+jar {
+  dependsOn shadowJar
+  archiveClassifier = "dev"
+}
+
 shadowJar {
-  archiveClassifier = "dev-shadow"
+  archiveClassifier = null
+  configurations = [project.configurations.shadow]
   relocate("javazoom.jl", "purplecreate.tramways.javazoom.jl")
 }
 
