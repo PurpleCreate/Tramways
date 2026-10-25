@@ -53,8 +53,9 @@ public class SpeakerBlockEntity extends SmartBlockEntity {
 
     for (BoardEntry entry : RailwayBackendApi.getBoard(filter, query)) {
       Train train = Create.RAILWAYS.trains.get(entry.trainId());
-      UUID tripId = ExtendedTrainData.getTripId(train);
+      if (train == null) continue;
 
+      UUID tripId = ExtendedTrainData.getTripId(train);
       AnnouncementEvent event = null;
 
       String platform = entry.platform();
