@@ -43,7 +43,7 @@ dependencies {
 
   // Compat
   modImplementation("com.railwayteam.railways:Steam_Rails-forge-${minecraft_version}:${railways_version}+forge-mc${minecraft_version}-build.${railways_build}")
-  modImplementation("de.mrjulsen.crn:createrailwaysnavigator-forge:${minecraft_version}-${crn_version}")
+  modImplementation("de.mrjulsen.crn:createrailwaysnavigator-forge-${minecraft_version}-C6:${crn_version}")
   modImplementation("de.mrjulsen.mcdragonlib:dragonlib-forge:${minecraft_version}-${dragonlib_version}")
   forgeRuntimeLibrary("org.eclipse.jetty:jetty-server:${crn_jetty_version}")
   forgeRuntimeLibrary("org.eclipse.jetty.compression:jetty-compression-server:${crn_jetty_version}")
