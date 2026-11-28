@@ -16,7 +16,7 @@ dependencies {
 
   // Compat
   modCompileOnly("com.railwayteam.railways:Steam_Rails-common-${minecraft_version}:${railways_version}+common-mc${minecraft_version}-build.${railways_build}") { transitive = false }
-  modCompileOnly("de.mrjulsen.crn:createrailwaysnavigator-fabric:${minecraft_version}-${crn_version}")
+  modCompileOnly("de.mrjulsen.crn:createrailwaysnavigator-fabric-${minecraft_version}-C6:${crn_version}")
   modCompileOnly("de.mrjulsen.mcdragonlib:dragonlib-fabric:${minecraft_version}-${dragonlib_version}")
 }
 
