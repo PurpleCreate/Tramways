@@ -74,7 +74,7 @@ dependencies {
 
   // compat
   implementation("maven.modrinth:create-steam-n-rails-1.21.1:${snr_version}")
-  implementation("de.mrjulsen.crn:createrailwaysnavigator-neoforge:${minecraft_version}-${crn_version}")
+  implementation("de.mrjulsen.crn:createrailwaysnavigator-neoforge-${minecraft_version}:${crn_version}")
   implementation("de.mrjulsen.mcdragonlib:dragonlib-neoforge:${minecraft_version}-${dragonlib_version}")
 
   // additional libs
