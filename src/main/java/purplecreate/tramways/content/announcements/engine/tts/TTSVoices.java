@@ -16,6 +16,10 @@ import java.util.Optional;
 
 public class TTSVoices {
   private static final Gson GSON = new Gson();
+
+  private static final String URL = "https://eastus.api.speech.microsoft.com/texttospeech/acc/v3.0-beta1/vcg/voices";
+  private static final String QUERY = "{\"queryCondition\":{\"items\":[{\"name\":\"VoiceTypeList\",\"value\":\"StandardVoice,OwnBatchVoice\",\"operatorKind\":\"Contains\"}]}}";
+
   public static final Voice DEFAULT_VOICE;
   public static final List<Voice> VALUES;
 
@@ -24,20 +28,27 @@ public class TTSVoices {
     List<Voice> voices = new ArrayList<>();
     HttpResponse<String> res;
 
-    try {
-      res = HttpClient
-        .newHttpClient()
-        .send(
-          HttpRequest
-            .newBuilder()
-            .uri(URI.create("https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/voices/list?trustedclienttoken=" + TTSStream.TOKEN))
-            .build(),
-          HttpResponse.BodyHandlers.ofString()
-        );
+    try (HttpClient http = HttpClient.newHttpClient()) {
+      res = http.send(
+        HttpRequest
+          .newBuilder()
+          .uri(URI.create(URL))
+          .header("Origin", "https://speech.microsoft.com")
+          .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0")
+          .header("Content-Type", "application/json")
+          .POST(HttpRequest.BodyPublishers.ofString(QUERY))
+          .build(),
+        HttpResponse.BodyHandlers.ofString()
+      );
 
       for (JsonElement elem : GSON.fromJson(res.body(), JsonArray.class)) {
-        JsonObject obj = elem.getAsJsonObject();
-        Voice voice = new Voice(obj.get("ShortName").getAsString(), obj.get("FriendlyName").getAsString());
+        JsonObject obj = elem.getAsJsonObject().getAsJsonObject("properties");
+
+        if (!obj.get("FrontendVoiceType").getAsString().equals("Neural")) {
+          continue;
+        }
+
+        Voice voice = new Voice(obj.get("ShortName").getAsString(), obj.get("DisplayName").getAsString(), obj.get("LocaleDescription").getAsString());
         voices.add(voice);
 
         if (voice.id().equals("en-GB-SoniaNeural")) {
@@ -65,9 +76,9 @@ public class TTSVoices {
   public static void init() {
   }
 
-  public record Voice(String id, String longName) {
+  public record Voice(String id, String longName, String friendlyLocale) {
     public String name() {
-      return longName.replaceAll("(Microsoft |Multilingual| Online \\(Natural\\)| \\(Preview\\))", "");
+      return longName + " - " + friendlyLocale;
     }
   }
 }

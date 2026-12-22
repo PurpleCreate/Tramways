@@ -1,26 +1,22 @@
 package purplecreate.tramways.content.announcements.engine.tts;
 
 import purplecreate.tramways.Tramways;
-import purplecreate.tramways.content.announcements.engine.files.FileInfo.Hash;
 
 import java.io.*;
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
-import java.util.HexFormat;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.CompletionStage;
 
 public class TTSStream extends PipedInputStream {
-  static final String TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
-  private static final String CHROMIUM_VERSION = "143.0.3650.75";
-  private static final String SEC_VERSION = "1-" + CHROMIUM_VERSION;
+  private static final HttpClient HTTP = HttpClient.newHttpClient();
+
   private static final String PATH_AUDIO = "Path:audio\r\n";
 
   private final WebSocket ws;
-  private final String requestId = UUID.randomUUID().toString().replace("-", "");
+  private final String requestId = UUID.randomUUID().toString().replace("-", "").toUpperCase();
   private final PipedOutputStream out = new PipedOutputStream();
 
   public TTSStream(TTSVoices.Voice voice, String content) throws IOException {
@@ -29,67 +25,48 @@ public class TTSStream extends PipedInputStream {
 
     Tramways.LOGGER.debug("Created TTS Stream with ID {} for announcement \"{}\"", requestId, content);
 
-    ws = HttpClient
-      .newHttpClient()
+    ws = HTTP
       .newWebSocketBuilder()
-      .header("Origin", "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold")
-      .header("Pragma", "no-cache")
-      .header("Cache-Control", "no-cache")
-      .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/%s Safari/537.36 Edg/%1$s".formatted(CHROMIUM_VERSION))
-      .buildAsync(generateURI(), new TTSListener())
+      .header("Origin", "https://speech.microsoft.com")
+      .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0")
+      .buildAsync(TTSRegion.next().uri(), new TTSListener())
       .join();
 
     Tramways.LOGGER.debug("Connected to TTS API");
 
-    ws.sendText(generateHello(), true);
+    ws.sendText(generateSpeechCfg(), true);
+    ws.sendText(generateSynthCtx(), true);
     ws.sendText(generateRequest(voice, content), true);
   }
 
-  private URI generateURI() {
-    long epoch = -11644473600000L;
-    long time = System.currentTimeMillis();
-    long ticks = (time - epoch) * 10000;
-    long roundedTicks = ticks - (ticks % 3000000000L);
-    String plaintext = roundedTicks + TOKEN;
-    String sec = HexFormat.of().withUpperCase().formatHex(
-      Hash.SHA256.get().digest(plaintext.getBytes(StandardCharsets.UTF_8))
-    );
-
-    return URI.create(
-      String.format(
-        "wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?trustedclienttoken=%s&Sec-MS-GEC=%s&Sec-MS-GEC-Version=%s",
-        TOKEN,
-        sec,
-        SEC_VERSION
-      )
-    );
+  private String generateSpeechCfg() {
+    return """
+      Path: speech.config\r
+      X-RequestId: %s\r
+      X-Timestamp: %s\r
+      Content-Type: application/json\r
+      \r
+      {"context":{"system":{"name":"SpeechSDK","version":"1.50.0","build":"JavaScript","lang":"JavaScript"},"os":{"platform":"Browser/Win32","name":"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0","version":"5.0 (Windows)"}}}
+      """.formatted(requestId, Instant.now().toString());
   }
 
-  private String generateHello() {
+  private String generateSynthCtx() {
     return """
-      Content-Type:application/json; charset=utf-8\r
-      Path:speech.config\r
+      Path: synthesis.context\r
+      X-RequestId: %s\r
+      X-Timestamp: %s\r
+      Content-Type: application/json\r
       \r
-      {
-        "context": {
-          "synthesis": {
-            "audio": {
-              "metadataoptions": {
-                "sentenceBoundaryEnabled": "false",
-                 "wordBoundaryEnabled": "false"
-              },
-              "outputFormat": "audio-24khz-48kbitrate-mono-mp3"
-            }
-          }
-        }
-      }""";
+      {"synthesis":{"audio":{"metadataOptions":{"bookmarkEnabled":false,"punctuationBoundaryEnabled":"false","sentenceBoundaryEnabled":"false","sessionEndEnabled":true,"visemeEnabled":false,"wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"},"language":{"autoDetection":false}}}
+      """.formatted(requestId, Instant.now().toString());
   }
 
   private String generateRequest(TTSVoices.Voice voice, String content) {
     return """
-      X-RequestId:%s\r
-      Content-Type:application/ssml+xml\r
-      Path:ssml\r
+      Path: ssml\r
+      X-RequestId: %s\r
+      X-Timestamp: %s\r
+      Content-Type: application/ssml+xml\r
       \r
       <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="%s">
         <voice name="%s">
@@ -97,7 +74,8 @@ public class TTSStream extends PipedInputStream {
             %s
           </prosody>
         </voice>
-      </speak>""".formatted(requestId, voice.id().substring(0, 5), voice.id(), content);
+      </speak>
+      """.formatted(requestId, Instant.now().toString(), voice.id().substring(0, 5), voice.id(), content);
   }
 
   @Override
