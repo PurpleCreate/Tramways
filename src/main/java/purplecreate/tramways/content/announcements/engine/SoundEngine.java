@@ -183,7 +183,7 @@ public class SoundEngine {
       for (Iterator<Map.Entry<Train, List<TrainChannelHolder>>> it = TRAIN_CHANNELS.entrySet().iterator(); it.hasNext(); ) {
         Map.Entry<Train, List<TrainChannelHolder>> entry = it.next();
 
-        for (ListIterator<TrainChannelHolder> it1 = entry.getValue().listIterator(); it.hasNext(); ) {
+        for (ListIterator<TrainChannelHolder> it1 = entry.getValue().listIterator(); it1.hasNext(); ) {
           TrainChannelHolder h = it1.next();
 
           h.channel.updateStream();
