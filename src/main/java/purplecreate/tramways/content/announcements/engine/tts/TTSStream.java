@@ -20,7 +20,7 @@ public class TTSStream extends PipedInputStream {
   private final PipedOutputStream out = new PipedOutputStream();
 
   public TTSStream(TTSVoices.Voice voice, String content) throws IOException {
-    super(64*1024);
+    super();
     connect(out);
 
     Tramways.LOGGER.debug("Created TTS Stream with ID {} for announcement \"{}\"", requestId, content);

@@ -61,16 +61,16 @@ public class Variables {
       } else if (variable.startsWith("destination.")) {
         return VariableManagerAccessor.tramways$handleStopover(service, service.size() - 1, variable.substring(12));
       } else if (variable.startsWith("next.")) {
-        int i = stopped ? 1 : 0;
+        int i = stopped ? 0 : 1;
         if (data.getStopovers().size() == i)
           return VariableManagerAccessor.tramways$handleStopover(service, service.size() - 1, variable.substring(5));
         return VariableManagerAccessor.tramways$handleStopover(stopovers, i, variable.substring(5));
       } else if (variable.startsWith("this.")) {
-        if (!stopped)
-          return "";
         if (data.getStopovers().isEmpty())
           return VariableManagerAccessor.tramways$handleStopover(service, service.size() - 1, variable.substring(5));
-        return VariableManagerAccessor.tramways$handleStopover(stopovers, 0, variable.substring(5));
+        if (!stopped)
+          return VariableManagerAccessor.tramways$handleStopover(stopovers, 0, variable.substring(5));
+        return VariableManagerAccessor.tramways$handleStopover(service, data.journeySnapshot().currentStopIndex(), variable.substring(5));
       }
 
       return null;
