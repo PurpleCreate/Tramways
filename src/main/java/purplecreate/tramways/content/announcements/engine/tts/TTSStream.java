@@ -6,6 +6,7 @@ import java.io.*;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.nio.ByteBuffer;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.CompletionStage;
@@ -19,14 +20,17 @@ public class TTSStream extends PipedInputStream {
   private final String requestId = UUID.randomUUID().toString().replace("-", "").toUpperCase();
   private final PipedOutputStream out = new PipedOutputStream();
 
+  private boolean writeNextDataDirect = false;
+
   public TTSStream(TTSVoices.Voice voice, String content) throws IOException {
-    super();
+    super(64 * 1024);
     connect(out);
 
     Tramways.LOGGER.debug("Created TTS Stream with ID {} for announcement \"{}\"", requestId, content);
 
     ws = HTTP
       .newWebSocketBuilder()
+      .connectTimeout(Duration.ofSeconds(5))
       .header("Origin", "https://speech.microsoft.com")
       .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0")
       .buildAsync(TTSRegion.next().uri(), new TTSListener())
@@ -34,9 +38,9 @@ public class TTSStream extends PipedInputStream {
 
     Tramways.LOGGER.debug("Connected to TTS API");
 
-    ws.sendText(generateSpeechCfg(), true);
-    ws.sendText(generateSynthCtx(), true);
-    ws.sendText(generateRequest(voice, content), true);
+    ws.sendText(generateSpeechCfg(), true).join();
+    ws.sendText(generateSynthCtx(), true).join();
+    ws.sendText(generateRequest(voice, content), true).join();
   }
 
   private String generateSpeechCfg() {
@@ -86,41 +90,54 @@ public class TTSStream extends PipedInputStream {
 
   private class TTSListener implements WebSocket.Listener {
     @Override
-    public CompletionStage<?> onBinary(WebSocket webSocket, ByteBuffer data, boolean last) {
+    public CompletionStage<?> onBinary(WebSocket ws, ByteBuffer data, boolean last) {
       byte[] message = new byte[data.remaining()];
       int start = -1;
 
       data.get(message);
 
-      for (int i = 0; i < message.length - PATH_AUDIO.length(); i++) {
-        boolean found = true;
+      if (writeNextDataDirect) {
+        writeNextDataDirect = !last;
 
-        for (int j = 0; j < PATH_AUDIO.length(); j++) {
-          if (message[i + j] != PATH_AUDIO.charAt(j)) {
-            found = false;
+        try {
+          out.write(message);
+        } catch (IOException e) {
+          throw new RuntimeException(e);
+        }
+      } else {
+        for (int i = 0; i < message.length - PATH_AUDIO.length(); i++) {
+          boolean found = true;
+
+          for (int j = 0; j < PATH_AUDIO.length(); j++) {
+            if (message[i + j] != PATH_AUDIO.charAt(j)) {
+              found = false;
+              break;
+            }
+          }
+
+          if (found) {
+            start = i + PATH_AUDIO.length();
             break;
           }
         }
 
-        if (found) {
-          start = i + PATH_AUDIO.length();
-          break;
+        if (start > -1) {
+          writeNextDataDirect = !last;
+
+          try {
+            out.write(message, start, message.length - start);
+          } catch (IOException e) {
+            throw new RuntimeException(e);
+          }
         }
       }
 
-      if (start > -1) {
-        try {
-          out.write(message, start, message.length - start);
-        } catch (IOException e) {
-          throw new RuntimeException(e);
-        }
-      }
-
-      return WebSocket.Listener.super.onBinary(webSocket, data, last);
+      ws.request(1);
+      return null;
     }
 
     @Override
-    public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+    public CompletionStage<?> onText(WebSocket ws, CharSequence data, boolean last) {
       String message = data.toString();
 
       if (message.contains("Path:turn.end")) {
@@ -128,18 +145,20 @@ public class TTSStream extends PipedInputStream {
 
         try {
           out.close();
+          ws.sendClose(WebSocket.NORMAL_CLOSURE, "");
         } catch (IOException e) {
           throw new RuntimeException(e);
         }
       }
 
-      return WebSocket.Listener.super.onText(webSocket, data, last);
+      ws.request(1);
+      return null;
     }
 
     @Override
     public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
       Tramways.LOGGER.debug("Disconnected from TTS API ({}, {})", statusCode, reason);
-      return WebSocket.Listener.super.onClose(webSocket, statusCode, reason);
+      return null;
     }
 
     @Override

@@ -56,7 +56,7 @@ public class TTSVoices {
         }
       }
     } catch (Throwable e) {
-      Tramways.LOGGER.warn("An error occurred whilst fetching announcement voices", e);
+      throw new RuntimeException("An error occurred whilst fetching announcement voices. Check your internet connection and try again.", e);
     }
 
     DEFAULT_VOICE = defaultVoice.orElseThrow();

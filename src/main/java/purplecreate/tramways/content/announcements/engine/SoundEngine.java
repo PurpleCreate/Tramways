@@ -117,6 +117,8 @@ public class SoundEngine {
         if (STATION_CHANNELS.containsKey(speakerPos) || queue.isEmpty()) return;
 
         AudioStream stream = queue.remove(0);
+        if (stream == null) return;
+
         Channel channel = createChannel(stream, false, false);
         setPosition(channel, null, speakerPos);
         channel.play();
@@ -152,6 +154,8 @@ public class SoundEngine {
         if (TRAIN_CHANNELS.containsKey(train) || queue.isEmpty()) return;
 
         AudioStream stream = queue.remove(0);
+        if (stream == null) return;
+
         List<TrainPos> speakers = new ArrayList<>();
 
         for (Carriage carriage : train.carriages) {
@@ -180,11 +184,11 @@ public class SoundEngine {
         TRAIN_CHANNELS.put(train, channels);
       });
 
-      for (Iterator<Map.Entry<Train, List<TrainChannelHolder>>> it = TRAIN_CHANNELS.entrySet().iterator(); it.hasNext(); ) {
-        Map.Entry<Train, List<TrainChannelHolder>> entry = it.next();
+      for (Iterator<Map.Entry<Train, List<TrainChannelHolder>>> trainEntryIter = TRAIN_CHANNELS.entrySet().iterator(); trainEntryIter.hasNext(); ) {
+        Map.Entry<Train, List<TrainChannelHolder>> entry = trainEntryIter.next();
 
-        for (ListIterator<TrainChannelHolder> it1 = entry.getValue().listIterator(); it.hasNext(); ) {
-          TrainChannelHolder h = it1.next();
+        for (ListIterator<TrainChannelHolder> holderIter = entry.getValue().listIterator(); holderIter.hasNext(); ) {
+          TrainChannelHolder h = holderIter.next();
 
           h.channel.updateStream();
 
@@ -198,7 +202,7 @@ public class SoundEngine {
             h.ticksStopped++;
             if (h.ticksStopped >= minTicksToDestroy) {
               h.channel.destroy();
-              it1.remove();
+              holderIter.remove();
             }
             continue;
           }
@@ -208,7 +212,7 @@ public class SoundEngine {
         }
 
         if (entry.getValue().isEmpty()) {
-          it.remove();
+          trainEntryIter.remove();
         }
       }
     });
