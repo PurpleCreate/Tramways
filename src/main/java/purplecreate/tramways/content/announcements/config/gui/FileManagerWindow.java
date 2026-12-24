@@ -288,7 +288,7 @@ public class FileManagerWindow extends AbstractTitledWindow {
   public class FileItem extends DLGuiComponent {
     private final FileInfo info;
     public final Property<TransmissionStatus> status = new Property<>(null);
-    public final Property<Component> details = new Property<>(null);
+    public final Property<Component> details = new Property<>(Component.empty());
     public final Property<Boolean> markedDeleted = new Property<>(false);
 
     private boolean showButtons;

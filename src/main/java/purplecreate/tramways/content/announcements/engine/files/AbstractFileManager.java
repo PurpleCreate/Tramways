@@ -250,7 +250,7 @@ public abstract class AbstractFileManager {
 
     files.add(info);
     onFilesChange();
-    send(recipient, new UpdateStatusPacket(recipient.index, TransmissionStatus.FINISHED, null));
+    send(recipient, new UpdateStatusPacket(recipient.index, TransmissionStatus.FINISHED, Component.empty()));
   }
 
   protected record Recipient(@Nullable UUID playerId, Integer index) {
