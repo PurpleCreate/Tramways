@@ -6,7 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import purplecreate.tramways.Tramways;
 
-import java.net.URI;
+import java.io.IOException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -17,46 +17,60 @@ import java.util.Optional;
 public class TTSVoices {
   private static final Gson GSON = new Gson();
 
-  private static final String URL = "https://eastus.api.speech.microsoft.com/texttospeech/acc/v3.0-beta1/vcg/voices";
-  private static final String QUERY = "{\"queryCondition\":{\"items\":[{\"name\":\"VoiceTypeList\",\"value\":\"StandardVoice,OwnBatchVoice\",\"operatorKind\":\"Contains\"}]}}";
-
   public static final Voice DEFAULT_VOICE;
   public static final List<Voice> VALUES;
 
   static {
+    HttpClient http = HttpClient.newHttpClient();
     Optional<Voice> defaultVoice = Optional.empty();
     List<Voice> voices = new ArrayList<>();
-    HttpResponse<String> res;
+    boolean succeeded = false;
 
-    try (HttpClient http = HttpClient.newHttpClient()) {
-      res = http.send(
-        HttpRequest
-          .newBuilder()
-          .uri(URI.create(URL))
-          .header("Origin", "https://speech.microsoft.com")
-          .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0")
-          .header("Content-Type", "application/json")
-          .POST(HttpRequest.BodyPublishers.ofString(QUERY))
-          .build(),
-        HttpResponse.BodyHandlers.ofString()
-      );
+    Exception lastException = null;
+    for (TTSHost host : TTSHost.LIST_ORDER) {
+      try {
+        HttpResponse<String> res = http.send(
+          HttpRequest
+            .newBuilder()
+            .header("Origin", TTSSecurity.EXTENSION_ORIGIN)
+            .header("User-Agent", TTSSecurity.EDGE_USER_AGENT)
+            .uri(host.generateListURI())
+            .build(),
+          HttpResponse.BodyHandlers.ofString()
+        );
 
-      for (JsonElement elem : GSON.fromJson(res.body(), JsonArray.class)) {
-        JsonObject obj = elem.getAsJsonObject().getAsJsonObject("properties");
-
-        if (!obj.get("FrontendVoiceType").getAsString().equals("Neural")) {
-          continue;
+        if (res.statusCode() >= 400) {
+          throw new IOException("HTTP Status Code = " + res.statusCode());
         }
 
-        Voice voice = new Voice(obj.get("ShortName").getAsString(), obj.get("DisplayName").getAsString(), obj.get("LocaleDescription").getAsString());
-        voices.add(voice);
+        for (JsonElement elem : GSON.fromJson(res.body(), JsonArray.class)) {
+          JsonObject obj = elem.getAsJsonObject();
 
-        if (voice.id().equals("en-GB-SoniaNeural")) {
-          defaultVoice = Optional.of(voice);
+          Voice voice = new Voice(
+            obj.get("ShortName").getAsString(),
+            obj.get("DisplayName").getAsString(),
+            obj.get("Locale").getAsString(),
+            obj.get("LocaleName").getAsString()
+          );
+          voices.add(voice);
+
+          if (voice.id().startsWith("en-GB-")) {
+            defaultVoice = Optional.of(voice);
+          }
         }
+
+        succeeded = true;
+        break;
+      } catch (Exception e) {
+        Tramways.LOGGER.warn("Failed to connect to {}, fetching list", host.name(), e);
+        lastException = e;
       }
-    } catch (Throwable e) {
-      throw new RuntimeException("An error occurred whilst fetching announcement voices. Check your internet connection and try again.", e);
+    }
+
+    http.close();
+
+    if (!succeeded) {
+      throw new RuntimeException("Failed to connect to list server. See above logs for more information.", lastException);
     }
 
     DEFAULT_VOICE = defaultVoice.orElseThrow();
@@ -76,9 +90,9 @@ public class TTSVoices {
   public static void init() {
   }
 
-  public record Voice(String id, String longName, String friendlyLocale) {
+  public record Voice(String id, String friendlyName, String locale, String friendlyLocale) {
     public String name() {
-      return longName + " - " + friendlyLocale;
+      return friendlyName + " - " + friendlyLocale;
     }
   }
 }
