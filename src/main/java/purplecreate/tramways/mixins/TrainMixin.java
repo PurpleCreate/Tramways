@@ -4,6 +4,8 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.content.trains.entity.Navigation;
 import com.simibubi.create.content.trains.graph.DimensionPalette;
 import com.simibubi.create.content.trains.graph.TrackGraph;
+import com.simibubi.create.content.trains.schedule.Schedule;
+import com.simibubi.create.content.trains.schedule.ScheduleEntry;
 import com.simibubi.create.content.trains.schedule.ScheduleRuntime;
 import de.mrjulsen.crn.core.TrainManager;
 import de.mrjulsen.crn.core.train.TrackedTrain;
@@ -21,6 +23,7 @@ import purplecreate.tramways.content.announcements.config.AnnouncementConfig;
 import purplecreate.tramways.content.announcements.config.AnnouncementEvent;
 import purplecreate.tramways.content.announcements.config.AnnouncementVariant;
 import purplecreate.tramways.content.announcements.network.TrainAnnouncementEventPacket;
+import purplecreate.tramways.content.announcements.train.ConfigureAnnouncementsInstruction;
 import purplecreate.tramways.content.announcements.train.TrainEntry;
 import purplecreate.tramways.content.signs.TramSignPoint;
 import com.simibubi.create.content.trains.entity.Train;
@@ -29,27 +32,44 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import purplecreate.tramways.content.signs.demands.SignDemand;
+import purplecreate.tramways.content.signs.schedule.SetPrimaryLimitInstruction;
 import purplecreate.tramways.mixinInterfaces.ITram;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
 
 @Mixin(value = Train.class, remap = false)
 public class TrainMixin implements ITram {
+  @Shadow public UUID id;
   @Shadow public double throttle;
   @Shadow public TrackGraph graph;
   @Shadow public Navigation navigation;
   @Shadow public ScheduleRuntime runtime;
 
-  @Shadow public UUID id;
   @Unique private Double tramways$storedPermanent;
   @Unique private double tramways$primaryLimit = 1;
   @Unique private Map<Pair<UUID, Boolean>, Double> tramways$signs = new HashMap<>();
   @Unique private AnnouncementConfig tramways$announcementConfig = new AnnouncementConfig(true);
   @Unique private AnnouncementEvent tramways$lastAnnouncementEvent = null;
+  @Unique private Schedule tramways$lastSchedule = null;
 
   @Inject(method = "tick", at = @At(value = "HEAD"))
   private void tramways$tickSpeakers(Level level, CallbackInfo ci) {
     if (level.isClientSide) return;
+
+    Schedule schedule = runtime.getSchedule();
+    if (tramways$lastSchedule != schedule) {
+      if (schedule == null) {
+        tramways$reset();
+      } else {
+        tramways$loadSchedule(schedule, runtime.currentEntry);
+      }
+
+      tramways$lastSchedule = schedule;
+    }
+
+    if (runtime.paused) return;
 
     AnnouncementConfig config = tramways$announcementConfig;
 
@@ -181,6 +201,46 @@ public class TrainMixin implements ITram {
     if (train instanceof ITram tram) {
       tram.tramways$read(tag);
     }
+  }
+
+  @Unique
+  private void tramways$loadSchedule(Schedule schedule, int offset) {
+    AtomicBoolean foundPrimary = new AtomicBoolean(false);
+    AtomicBoolean foundAnnouncementConfig = new AtomicBoolean(false);
+
+    tramways$iterateSchedule(schedule, offset, (entry) -> {
+      if (!foundPrimary.get() && entry.instruction instanceof SetPrimaryLimitInstruction i) {
+        tramways$setPrimaryLimit(i.getThrottle());
+        foundPrimary.set(true);
+      }
+
+      if (!foundAnnouncementConfig.get() && entry.instruction instanceof ConfigureAnnouncementsInstruction i) {
+        tramways$setAnnouncementConfig(i.getConfig());
+        foundAnnouncementConfig.set(true);
+      }
+
+      return foundPrimary.get() && foundAnnouncementConfig.get();
+    });
+  }
+
+  @Unique
+  private void tramways$iterateSchedule(Schedule schedule, int offset, Function<ScheduleEntry, Boolean> iterator) {
+    for (int i = offset; i >= 0; i--) {
+      if (iterator.apply(schedule.entries.get(i))) return;
+    }
+
+    if (schedule.cyclic) {
+      for (int i = schedule.entries.size() - 1; i > offset; i--) {
+        if (iterator.apply(schedule.entries.get(i))) return;
+      }
+    }
+  }
+
+  @Unique
+  private void tramways$reset() {
+    tramways$storedPermanent = null;
+    tramways$primaryLimit = 1;
+    tramways$announcementConfig = new AnnouncementConfig(true);
   }
 
   @Unique
