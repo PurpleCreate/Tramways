@@ -17,16 +17,13 @@ import java.util.Optional;
 public class TTSVoices {
   private static final Gson GSON = new Gson();
 
-  public static final Voice DEFAULT_VOICE;
-  public static final List<Voice> VALUES;
+  private static boolean succeeded = false;
+  private static Voice defaultVoice = null;
+  private static final List<Voice> values = new ArrayList<>();
 
   static {
     HttpClient http = HttpClient.newHttpClient();
-    Optional<Voice> defaultVoice = Optional.empty();
-    List<Voice> voices = new ArrayList<>();
-    boolean succeeded = false;
 
-    Exception lastException = null;
     for (TTSHost host : TTSHost.LIST_ORDER) {
       try {
         HttpResponse<String> res = http.send(
@@ -52,10 +49,10 @@ public class TTSVoices {
             obj.get("Locale").getAsString(),
             obj.get("LocaleName").getAsString()
           );
-          voices.add(voice);
+          values.add(voice);
 
           if (voice.id().startsWith("en-GB-")) {
-            defaultVoice = Optional.of(voice);
+            defaultVoice = voice;
           }
         }
 
@@ -63,22 +60,21 @@ public class TTSVoices {
         break;
       } catch (Exception e) {
         Tramways.LOGGER.warn("Failed to connect to {}, fetching list", host.name(), e);
-        lastException = e;
       }
     }
 
     http.close();
 
     if (!succeeded) {
-      throw new RuntimeException("Failed to connect to list server. See above logs for more information.", lastException);
-    }
+      defaultVoice = new Voice("en-GB-HollieNeural", "Default", "en-GB");
+      values.add(defaultVoice);
 
-    DEFAULT_VOICE = defaultVoice.orElseThrow();
-    VALUES = voices;
+      Tramways.LOGGER.warn("Failed to connect to list server. See above logs for more information.");
+    }
   }
 
   public static Optional<Voice> fromId(String id) {
-    for (Voice voice : VALUES) {
+    for (Voice voice : values) {
       if (voice.id.equals(id)) {
         return Optional.of(voice);
       }
@@ -87,12 +83,24 @@ public class TTSVoices {
     return Optional.empty();
   }
 
+  public static boolean getSucceeded() {
+    return succeeded;
+  }
+
+  public static List<Voice> getAll() {
+    return values;
+  }
+
+  public static Voice getDefault() {
+    return defaultVoice;
+  }
+
   public static void init() {
   }
 
-  public record Voice(String id, String friendlyName, String locale, String friendlyLocale) {
-    public String name() {
-      return friendlyName + " - " + friendlyLocale;
+  public record Voice(String id, String name, String locale) {
+    public Voice(String id, String friendlyName, String locale, String friendlyLocale) {
+      this(id, friendlyName + " - " + friendlyLocale, locale);
     }
   }
 }

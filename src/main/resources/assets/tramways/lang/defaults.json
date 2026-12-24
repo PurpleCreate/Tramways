@@ -70,5 +70,8 @@
   "tramways.announcements.instruction.play_file_for_each": "Play File For Each",
   "tramways.announcements.instruction.play_file_for_each.input_1": "Source List",
   "tramways.announcements.instruction.play_file_for_each.input_2_1": "File Name",
-  "tramways.announcements.instruction.play_file_for_each.input_2_2": "Use %x% to reference the current value"
+  "tramways.announcements.instruction.play_file_for_each.input_2_2": "Use %x% to reference the current value",
+
+  "tramways.announcements.voice_load_failure.title": "Create: Tramways failed to load list of Text-to-Speech voices",
+  "tramways.announcements.voice_load_failure.message": "Text-to-Speech services will be disabled for this session. Please notify developer if issue persists!"
 }

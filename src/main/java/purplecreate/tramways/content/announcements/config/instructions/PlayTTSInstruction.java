@@ -41,6 +41,8 @@ public class PlayTTSInstruction extends AnnouncementInstruction {
 
   @Override
   public List<AudioStream> play(PlayContext context) throws IOException {
+    if (!TTSVoices.getSucceeded()) return null;
+
     TTSVoices.Voice voice = null;
     int iter = context.playIndex() - 1;
     while (voice == null && iter >= 0) {
@@ -57,7 +59,7 @@ public class PlayTTSInstruction extends AnnouncementInstruction {
       content = Variables.replace(context.stationData(), content);
     }
 
-    InputStream tts = new TTSStream(voice == null ? TTSVoices.DEFAULT_VOICE : voice, content);
+    InputStream tts = new TTSStream(voice == null ? TTSVoices.getDefault() : voice, content);
     return List.of(new MP3AudioStream(tts));
   }
 }

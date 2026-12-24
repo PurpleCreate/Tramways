@@ -17,7 +17,7 @@ import java.util.Optional;
 
 public class SetAnnouncerInstruction extends AnnouncementInstruction {
   public static TTSVoices.Voice getVoice(CompoundTag tag) {
-    return TTSVoices.fromId(tag.getString("Voice")).orElse(TTSVoices.DEFAULT_VOICE);
+    return TTSVoices.fromId(tag.getString("Voice")).orElse(TTSVoices.getDefault());
   }
 
   @Override
@@ -32,10 +32,10 @@ public class SetAnnouncerInstruction extends AnnouncementInstruction {
     CreateItemPicker<TTSVoices.Voice> voice = panel.addComponent(new CreateItemPicker<>(0, 0, 0));
     voice.layoutContraint.set(FlowLayout.FlowConstraint.FILL);
     voice.formatter.set(v -> Component.literal(v.name()));
-    voice.items.addAll(TTSVoices.VALUES);
+    voice.items.addAll(TTSVoices.getAll());
     voice.selectedItem.set(Optional.of(getVoice(data)));
     voice.addEventListener(DLCycleButton.SelectedItemChanged.class, (s, e) -> {
-      data.putString("Voice", voice.selectedItem.get().orElse(TTSVoices.DEFAULT_VOICE).id());
+      data.putString("Voice", voice.selectedItem.get().orElse(TTSVoices.getDefault()).id());
       return false;
     });
   }

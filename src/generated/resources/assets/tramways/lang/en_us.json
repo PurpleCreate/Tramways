@@ -67,6 +67,8 @@
   "tramways.announcements.variant_count.plural": "%d variants",
   "tramways.announcements.variant_count.singular": "%d variant",
   "tramways.announcements.variant_label": "Variant %d",
+  "tramways.announcements.voice_load_failure.message": "Text-to-Speech services will be disabled for this session. Please notify developer if issue persists!",
+  "tramways.announcements.voice_load_failure.title": "Create: Tramways failed to load list of Text-to-Speech voices",
   "tramways.creative_tab.main": "Create: Tramways",
   "tramways.display_source.station_speaker": "Station Speaker Source",
   "tramways.display_target.speaker": "Speaker",

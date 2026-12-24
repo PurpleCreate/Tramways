@@ -15,12 +15,13 @@
     "ServerLevelMixin",
     "StationBlockMixin",
     "TrackTargetingClientMixin",
-    "TravelSectionInstructionMixin",
     "TrainMixin",
+    "TravelSectionInstructionMixin",
     "VariableManagerAccessor"
   ],
   "client": [
     "ChannelAccessor",
+    "MinecraftMixin",
     "ScheduleScreenAccessor"
   ],
   "injectors": {
