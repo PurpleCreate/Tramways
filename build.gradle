@@ -133,7 +133,7 @@ publishing {
 
 publishMods {
   type = STABLE
-  file = tasks.jar.archiveFile
+  file = tasks.shadowJar.archiveFile
   version.set(mod_version)
   changelog = file("CHANGELOG.md").text
 
