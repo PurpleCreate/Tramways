@@ -13,9 +13,9 @@ import purplecreate.tramways.content.announcements.config.AnnouncementEvent;
 
 import java.util.function.Function;
 
-@EventBusSubscriber
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public class DataGen {
-  @net.minecraftforge.eventbus.api.SubscribeEvent(priority = EventPriority.HIGHEST)
+  @SubscribeEvent(priority = EventPriority.HIGHEST)
   public static void onGatherDataHigh(GatherDataEvent event) {
     AnnouncementEvent.registerLang();
 
