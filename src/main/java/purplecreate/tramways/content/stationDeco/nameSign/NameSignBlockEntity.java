@@ -10,13 +10,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import purplecreate.tramways.TTags;
+import purplecreate.tramways.polyfill.ItemInteractionResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,8 +63,8 @@ public class NameSignBlockEntity extends SmartBlockEntity {
   }
 
   @Override
-  protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-    super.read(tag, registries, clientPacket);
+  protected void read(CompoundTag tag, boolean clientPacket) {
+    super.read(tag, clientPacket);
     wood = NbtUtils.readBlockState(blockHolderGetter(), tag.getCompound("Wood"));
 
     if (!tag.contains("Text")) {
@@ -83,8 +83,8 @@ public class NameSignBlockEntity extends SmartBlockEntity {
   }
 
   @Override
-  protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-    super.write(tag, registries, clientPacket);
+  protected void write(CompoundTag tag, boolean clientPacket) {
+    super.write(tag, clientPacket);
     tag.put("Wood", NbtUtils.writeBlockState(wood));
     List<String> lines = getLinesSafe();
     for (int i = 0; i < 4; i++)

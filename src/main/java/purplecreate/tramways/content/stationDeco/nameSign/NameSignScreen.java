@@ -3,7 +3,6 @@ package purplecreate.tramways.content.stationDeco.nameSign;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.createmod.catnip.gui.AbstractSimiScreen;
 import com.tterrag.registrate.util.entry.BlockEntry;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -14,10 +13,11 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.glfw.GLFW;
 import purplecreate.tramways.TBlocks;
+import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.content.stationDeco.nameSign.info.NameSignInfo;
 import purplecreate.tramways.content.stationDeco.nameSign.network.UpdateNameSignPacket;
@@ -83,7 +83,7 @@ public class NameSignScreen extends AbstractSimiScreen {
       () -> lines.get(currentLine),
       (text) -> {
         lines.set(currentLine, text);
-        CatnipServices.NETWORK.sendToServer(new UpdateNameSignPacket(be.getBlockPos(), lines));
+        TNetworking.sendToServer(new UpdateNameSignPacket(be.getBlockPos(), lines));
       },
       TextFieldHelper.createClipboardGetter(minecraft),
       TextFieldHelper.createClipboardSetter(minecraft),

@@ -18,14 +18,15 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.phys.BlockHitResult;
 import purplecreate.tramways.TBlockEntities;
 import purplecreate.tramways.content.requestStop.RequestStopServer;
+import purplecreate.tramways.polyfill.BlockPolyfill;
 
-public class RequestStopButtonBlock extends ButtonBlock implements IBE<RequestStopButtonBlockEntity>, IWrenchable {
+public class RequestStopButtonBlock extends ButtonBlock implements IBE<RequestStopButtonBlockEntity>, IWrenchable, BlockPolyfill {
   public RequestStopButtonBlock(Properties properties) {
-    super(BlockSetType.STONE, 0, properties);
+    super(properties, BlockSetType.STONE, 0, false);
   }
 
   @Override
-  protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+  public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
     if (state.getValue(POWERED))
       return InteractionResult.CONSUME;
 

@@ -11,14 +11,13 @@ import de.mrjulsen.crn.core.TrainManager;
 import de.mrjulsen.crn.core.train.TrackedTrain;
 import net.createmod.catnip.data.Pair;
 import net.createmod.catnip.nbt.NBTHelper;
-import net.createmod.catnip.platform.CatnipServices;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import purplecreate.tramways.TExtras;
+import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.announcements.config.AnnouncementConfig;
 import purplecreate.tramways.content.announcements.config.AnnouncementEvent;
 import purplecreate.tramways.content.announcements.config.AnnouncementVariant;
@@ -95,11 +94,11 @@ public class TrainMixin implements ITram {
 
     if (tracked.isPresent()) {
       TrainEntry data = TrainEntry.of(tracked.get());
-      CatnipServices.NETWORK.sendToAllClients(new TrainAnnouncementEventPacket(id, variant, data));
+      TNetworking.sendToAllClients(new TrainAnnouncementEventPacket(id, variant, data));
     }
   }
 
-  @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/entity/Navigation;tick(Lnet/minecraft/world/level/Level;)V", shift = At.Shift.AFTER), remap = true)
+  @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/entity/Navigation;tick(Lnet/minecraft/world/level/Level;)V", shift = At.Shift.AFTER))
   private void tramways$tickSigns(Level level, CallbackInfo ci) {
     Double nextPermanent = null;
     Double nextTemporary = null;
@@ -192,7 +191,6 @@ public class TrainMixin implements ITram {
   @Inject(method = "read", at = @At("RETURN"))
   private static void tramways$readMixin(
     CompoundTag tag,
-    HolderLookup.Provider registries,
     Map<UUID, TrackGraph> trackNetworks,
     DimensionPalette dimensions,
     CallbackInfoReturnable<Train> cir,
@@ -268,7 +266,6 @@ public class TrainMixin implements ITram {
   @Inject(method = "write", at = @At("RETURN"))
   private void tramways$write(
     DimensionPalette dimensions,
-    HolderLookup.Provider registries,
     CallbackInfoReturnable<CompoundTag> cir,
     @Local CompoundTag tag
   ) {

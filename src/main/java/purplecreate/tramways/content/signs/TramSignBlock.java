@@ -4,8 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import purplecreate.tramways.TBlockEntities;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -34,14 +34,6 @@ public class TramSignBlock extends HorizontalDirectionalBlock implements IBE<Tra
     AUXILIARY,
   }
 
-  private static final MapCodec<TramSignBlock> CODEC = RecordCodecBuilder.mapCodec(b ->
-    b
-      .group(
-        Codec.INT.fieldOf("sign_type").forGetter(o -> o.signType.ordinal()),
-        propertiesCodec()
-      )
-      .apply(b, (ordinal, properties) -> new TramSignBlock(SignType.values()[ordinal], properties))
-  );
   public final SignType signType;
 
   private TramSignBlock(SignType signType, Properties properties) {
@@ -59,11 +51,6 @@ public class TramSignBlock extends HorizontalDirectionalBlock implements IBE<Tra
 
   public static TramSignBlock newAuxiliarySign(Properties properties) {
     return new TramSignBlock(SignType.AUXILIARY, properties);
-  }
-
-  @Override
-  protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-    return CODEC;
   }
 
   @Override

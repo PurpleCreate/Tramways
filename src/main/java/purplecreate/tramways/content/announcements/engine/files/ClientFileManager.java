@@ -1,9 +1,9 @@
 package purplecreate.tramways.content.announcements.engine.files;
 
 import com.google.common.collect.ImmutableList;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.content.announcements.network.BidirectionalPacket;
 import purplecreate.tramways.content.announcements.network.RequestFilesPacket;
@@ -36,7 +36,7 @@ public class ClientFileManager extends AbstractFileManager {
 
   @Override
   protected <T extends BidirectionalPacket<?, ?>> void send(Recipient recipient, T message) {
-    CatnipServices.NETWORK.sendToServer(message.serverbound());
+    TNetworking.sendToServer(message.serverbound());
   }
 
   @Override
@@ -81,7 +81,7 @@ public class ClientFileManager extends AbstractFileManager {
       }
     }
 
-    CatnipServices.NETWORK.sendToServer(new RequestFilesPacket(toRequest));
+    TNetworking.sendToServer(new RequestFilesPacket(toRequest));
   }
 
   public record UploadHistoryItem(int id, FileInfo info, TransmissionStatus status, Component details) {

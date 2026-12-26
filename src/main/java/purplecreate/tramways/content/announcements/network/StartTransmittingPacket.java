@@ -1,17 +1,13 @@
 package purplecreate.tramways.content.announcements.network;
 
-import com.mojang.datafixers.util.Function3;
-import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.announcements.engine.files.FileInfo;
 import purplecreate.tramways.content.announcements.engine.files.ClientFileManager;
 import purplecreate.tramways.content.announcements.engine.files.ServerFileManager;
+import purplecreate.tramways.polyfill.ClientboundPacketPayload;
+import purplecreate.tramways.polyfill.ServerboundPacketPayload;
 
 public class StartTransmittingPacket implements BidirectionalPacket<StartTransmittingPacket.Clientbound, StartTransmittingPacket.Serverbound> {
   protected final int id;
@@ -24,13 +20,18 @@ public class StartTransmittingPacket implements BidirectionalPacket<StartTransmi
     this.adminMode = adminMode;
   }
 
-  protected static <T extends StartTransmittingPacket> StreamCodec<ByteBuf, T> codec(Function3<Integer, FileInfo, Boolean, T> factory) {
-    return StreamCodec.composite(
-      ByteBufCodecs.VAR_INT, p -> p.id,
-      FileInfo.STREAM_CODEC, p -> p.info,
-      ByteBufCodecs.BOOL, p -> p.adminMode,
-      factory
+  public static StartTransmittingPacket read(FriendlyByteBuf buf) {
+    return new StartTransmittingPacket(
+      buf.readVarInt(),
+      FileInfo.fromNetwork(buf),
+      buf.readBoolean()
     );
+  }
+
+  public void write(FriendlyByteBuf buf) {
+    buf.writeVarInt(id);
+    info.toNetwork(buf);
+    buf.writeBoolean(adminMode);
   }
 
   @Override
@@ -44,15 +45,12 @@ public class StartTransmittingPacket implements BidirectionalPacket<StartTransmi
   }
 
   public static class Clientbound extends StartTransmittingPacket implements ClientboundPacketPayload {
-    public static final StreamCodec<ByteBuf, Clientbound> STREAM_CODEC = codec(Clientbound::new);
-
     public Clientbound(int id, FileInfo info, boolean adminMode) {
       super(id, info, adminMode);
     }
 
-    @Override
-    public PacketTypeProvider getTypeProvider() {
-      return TNetworking.C_START_TRANSMITTING;
+    public static Clientbound read(FriendlyByteBuf buf) {
+      return StartTransmittingPacket.read(buf).clientbound();
     }
 
     @Override
@@ -62,15 +60,12 @@ public class StartTransmittingPacket implements BidirectionalPacket<StartTransmi
   }
 
   public static class Serverbound extends StartTransmittingPacket implements ServerboundPacketPayload {
-    public static final StreamCodec<ByteBuf, Serverbound> STREAM_CODEC = codec(Serverbound::new);
-
     public Serverbound(int id, FileInfo info, boolean adminMode) {
       super(id, info, adminMode);
     }
 
-    @Override
-    public PacketTypeProvider getTypeProvider() {
-      return TNetworking.S_START_TRANSMITTING;
+    public static Serverbound read(FriendlyByteBuf buf) {
+      return StartTransmittingPacket.read(buf).serverbound();
     }
 
     @Override

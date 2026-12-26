@@ -2,16 +2,10 @@ package purplecreate.tramways.content.announcements.engine.files;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.codecs.stream.CatnipLargerStreamCodecs;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders;
+import com.mojang.blaze3d.audio.OggAudioStream;
 import net.minecraft.client.sounds.AudioStream;
-import net.minecraft.client.sounds.JOrbisAudioStream;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 import purplecreate.tramways.Tramways;
@@ -33,17 +27,6 @@ public record FileInfo(
   String owner,
   UUID ownerId
 ) {
-  public static final StreamCodec<ByteBuf, FileInfo> STREAM_CODEC = CatnipLargerStreamCodecs.composite(
-    ByteBufCodecs.STRING_UTF8, FileInfo::name,
-    CatnipStreamCodecBuilders.ofEnum(Type.class), FileInfo::fileType,
-    CatnipStreamCodecBuilders.ofEnum(Hash.class), FileInfo::integrityType,
-    ByteBufCodecs.BYTE_ARRAY, FileInfo::integrity,
-    ByteBufCodecs.VAR_INT, FileInfo::fileSize,
-    ByteBufCodecs.STRING_UTF8, FileInfo::owner,
-    UUIDUtil.STREAM_CODEC, FileInfo::ownerId,
-    FileInfo::new
-  );
-
   public static FileInfo determine(File file, InputStream stream) throws DeterminationException {
     String name = file.getName();
     byte[] buffer;
@@ -192,7 +175,7 @@ public record FileInfo(
     OPUS(".ogg") {
       @Override
       public AudioStream createAudioStream(InputStream stream) throws IOException {
-        return new JOrbisAudioStream(stream);
+        return new OggAudioStream(stream);
       }
     },
     MPEG(".mp3") {

@@ -15,8 +15,8 @@ import purplecreate.tramways.content.announcements.station.StationSpeakerDisplay
 public class DisplayLinkConfigurationPacketMixin {
   @Shadow private CompoundTag configData;
 
-  @Inject(method = "applySettings(Lnet/minecraft/server/level/ServerPlayer;Lcom/simibubi/create/content/redstone/displayLink/DisplayLinkBlockEntity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/CompoundTag;merge(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;", remap = true), cancellable = true)
-  private void tramways$saveConfig(ServerPlayer player, DisplayLinkBlockEntity be, CallbackInfo ci) {
+  @Inject(method = "applySettings(Lcom/simibubi/create/content/redstone/displayLink/DisplayLinkBlockEntity;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/CompoundTag;merge(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;", remap = true), cancellable = true)
+  private void tramways$saveConfig(DisplayLinkBlockEntity be, CallbackInfo ci) {
     if (be.activeSource instanceof StationSpeakerDisplaySource) {
       ci.cancel();
 

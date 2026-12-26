@@ -1,22 +1,23 @@
 package purplecreate.tramways.content.signs.demands;
 
+import com.simibubi.create.AllPackets;
 import com.simibubi.create.content.trains.HonkPacket;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.trains.entity.Train;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.network.PacketDistributor;
 import purplecreate.tramways.TPartialModels;
 import purplecreate.tramways.content.signs.TramSignBlock;
 
 public class WhistleSignDemand extends SignDemand {
   public static void sendWhistlePacket(Train train, boolean isHonk) {
-    CatnipServices.NETWORK.sendToAllClients(new HonkPacket.Clientbound(train, isHonk));
+    AllPackets.getChannel().send(PacketDistributor.ALL.noArg(), new HonkPacket(train, isHonk));
   }
 
   @Override

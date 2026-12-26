@@ -1,5 +1,6 @@
 package purplecreate.tramways.content.announcements.station;
 
+import com.simibubi.create.AllPackets;
 import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkConfigurationPacket;
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
@@ -9,7 +10,6 @@ import com.simibubi.create.foundation.gui.ModularGuiLineBuilder;
 import com.simibubi.create.foundation.utility.CreateLang;
 import de.mrjulsen.mcdragonlib.client.gui.widgets.base.DLWindow;
 import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -30,7 +30,7 @@ public class StationSpeakerDisplaySource extends DisplaySource {
   }
 
   private static void sendConfigurationPacket(BlockPos pos, CompoundTag configData, int targetLine) {
-    CatnipServices.NETWORK.sendToServer(new DisplayLinkConfigurationPacket(pos, configData, targetLine));
+    AllPackets.getChannel().sendToServer(new DisplayLinkConfigurationPacket(pos, configData, targetLine));
   }
 
   @Override

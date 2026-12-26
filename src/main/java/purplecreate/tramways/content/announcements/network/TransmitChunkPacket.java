@@ -1,16 +1,12 @@
 package purplecreate.tramways.content.announcements.network;
 
-import com.mojang.datafixers.util.Function3;
-import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.announcements.engine.files.ClientFileManager;
 import purplecreate.tramways.content.announcements.engine.files.ServerFileManager;
+import purplecreate.tramways.polyfill.ClientboundPacketPayload;
+import purplecreate.tramways.polyfill.ServerboundPacketPayload;
 
 public class TransmitChunkPacket implements BidirectionalPacket<TransmitChunkPacket.Clientbound, TransmitChunkPacket.Serverbound> {
   protected final int id;
@@ -23,13 +19,18 @@ public class TransmitChunkPacket implements BidirectionalPacket<TransmitChunkPac
     this.chunk = chunk;
   }
 
-  protected static <T extends TransmitChunkPacket> StreamCodec<ByteBuf, T> codec(Function3<Integer, Integer, byte[], T> factory) {
-    return StreamCodec.composite(
-      ByteBufCodecs.VAR_INT, p -> p.id,
-      ByteBufCodecs.VAR_INT, p -> p.offset,
-      ByteBufCodecs.BYTE_ARRAY, p -> p.chunk,
-      factory
+  public static TransmitChunkPacket read(FriendlyByteBuf buf) {
+    return new TransmitChunkPacket(
+      buf.readVarInt(),
+      buf.readVarInt(),
+      buf.readByteArray()
     );
+  }
+
+  public void write(FriendlyByteBuf buf) {
+    buf.writeVarInt(id);
+    buf.writeVarInt(offset);
+    buf.writeByteArray(chunk);
   }
 
   @Override
@@ -43,15 +44,12 @@ public class TransmitChunkPacket implements BidirectionalPacket<TransmitChunkPac
   }
 
   public static class Clientbound extends TransmitChunkPacket implements ClientboundPacketPayload {
-    public static final StreamCodec<ByteBuf, Clientbound> STREAM_CODEC = codec(Clientbound::new);
-
     public Clientbound(int id, int offset, byte[] chunk) {
       super(id, offset, chunk);
     }
 
-    @Override
-    public PacketTypeProvider getTypeProvider() {
-      return TNetworking.C_TRANSMIT_CHUNK;
+    public static Clientbound read(FriendlyByteBuf buf) {
+      return TransmitChunkPacket.read(buf).clientbound();
     }
 
     @Override
@@ -61,15 +59,12 @@ public class TransmitChunkPacket implements BidirectionalPacket<TransmitChunkPac
   }
 
   public static class Serverbound extends TransmitChunkPacket implements ServerboundPacketPayload {
-    public static final StreamCodec<ByteBuf, Serverbound> STREAM_CODEC = codec(Serverbound::new);
-
     public Serverbound(int id, int offset, byte[] chunk) {
       super(id, offset, chunk);
     }
 
-    @Override
-    public PacketTypeProvider getTypeProvider() {
-      return TNetworking.S_TRANSMIT_CHUNK;
+    public static Serverbound read(FriendlyByteBuf buf) {
+      return TransmitChunkPacket.read(buf).serverbound();
     }
 
     @Override

@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion = "[4,)"
+loaderVersion = "[47,)"
 issueTrackerURL="https://github.com/PurpleCreate/Tramways"
 license="MIT"
 
@@ -19,32 +19,29 @@ displayURL="https://modrinth.com/mod/tramways"
 updateJSONURL="https://api.modrinth.com/updates/tramways/forge_updates.json"
 
 [[dependencies.${mod_id}]]
-    modId="neoforge"
-    type = "required"
-    versionRange = "${neo_version_range}"
+    modId="forge"
+    mandatory = true
+    versionRange = "${forge_version_range}"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="minecraft"
-    type = "required"
+    mandatory = true
     versionRange = "[${minecraft_version}]"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="create"
-    type = "required"
+    mandatory = true
     versionRange="${create_version_range}"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="createrailwaysnavigator"
-    type = "required"
+    mandatory = true
     versionRange="${crn_version_range}"
     ordering="NONE"
     side="BOTH"
-
-[[mixins]]
-    config = "tramways.mixins.json"

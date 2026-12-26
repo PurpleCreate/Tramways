@@ -1,6 +1,5 @@
 package purplecreate.tramways.content.announcements;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -21,17 +20,11 @@ import org.jetbrains.annotations.Nullable;
 import purplecreate.tramways.TBlockEntities;
 
 public class SpeakerBlock extends DirectionalBlock implements IWrenchable, IBE<SpeakerBlockEntity> {
-  private static final MapCodec<SpeakerBlock> CODEC = simpleCodec(SpeakerBlock::new);
   private static final VoxelShaper SHAPE =
     new AllShapes.Builder(box(2, 0, 2, 14, 1, 14)).forDirectional();
 
   public SpeakerBlock(Properties properties) {
     super(properties);
-  }
-
-  @Override
-  protected MapCodec<? extends DirectionalBlock> codec() {
-    return CODEC;
   }
 
   @Override

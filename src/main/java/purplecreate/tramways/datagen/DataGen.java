@@ -4,10 +4,10 @@ import com.tterrag.registrate.providers.ProviderType;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.minecraftforge.data.event.GatherDataEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.content.announcements.config.AnnouncementEvent;
 
@@ -15,7 +15,7 @@ import java.util.function.Function;
 
 @EventBusSubscriber
 public class DataGen {
-  @SubscribeEvent(priority = EventPriority.HIGHEST)
+  @net.minecraftforge.eventbus.api.SubscribeEvent(priority = EventPriority.HIGHEST)
   public static void onGatherDataHigh(GatherDataEvent event) {
     AnnouncementEvent.registerLang();
 

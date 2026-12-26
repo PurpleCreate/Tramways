@@ -7,10 +7,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import purplecreate.tramways.TPartialModels;
 import purplecreate.tramways.content.signs.TramSignBlock;
 import purplecreate.tramways.mixinInterfaces.ITram;
@@ -19,7 +19,7 @@ public class TemporarySpeedSignDemand extends SpeedSignDemand {
   @Override
   @OnlyIn(Dist.CLIENT)
   public ItemStack getIcon() {
-    return PotionContents.createItemStack(Items.POTION, Potions.SLOWNESS);
+    return PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.SLOWNESS);
   }
 
   @Override

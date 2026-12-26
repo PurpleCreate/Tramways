@@ -1,24 +1,23 @@
 package purplecreate.tramways.content.announcements.network;
 
-import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.announcements.engine.files.FileInfo;
 import purplecreate.tramways.content.announcements.engine.files.ServerFileManager;
+import purplecreate.tramways.polyfill.ServerboundPacketPayload;
 
 public record UpdateFileNamePacket(FileInfo info, String newName) implements ServerboundPacketPayload {
-  public static final StreamCodec<ByteBuf, UpdateFileNamePacket> STREAM_CODEC = StreamCodec.composite(
-    FileInfo.STREAM_CODEC, UpdateFileNamePacket::info,
-    ByteBufCodecs.STRING_UTF8, UpdateFileNamePacket::newName,
-    UpdateFileNamePacket::new
-  );
+  public static UpdateFileNamePacket read(FriendlyByteBuf buf) {
+    return new UpdateFileNamePacket(
+      FileInfo.fromNetwork(buf),
+      buf.readUtf()
+    );
+  }
 
   @Override
-  public PacketTypeProvider getTypeProvider() {
-    return TNetworking.S_UPDATE_FILE_NAME;
+  public void write(FriendlyByteBuf buf) {
+    info.toNetwork(buf);
+    buf.writeUtf(newName);
   }
 
   @Override

@@ -1,9 +1,9 @@
 package purplecreate.tramways.content.requestStop;
 
 import com.simibubi.create.content.trains.entity.Train;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.requestStop.network.StoppingBroadcastPacket;
 
 import java.util.HashMap;
@@ -71,7 +71,7 @@ public class RequestStopServer {
         type = StoppingBroadcastPacket.State.REMOVE;
       }
 
-      CatnipServices.NETWORK.sendToClient(
+      TNetworking.sendToClient(
         serverPlayer,
         new StoppingBroadcastPacket(
           type,

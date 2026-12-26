@@ -2,7 +2,6 @@ package purplecreate.tramways.content.requestStop;
 
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.network.chat.Component;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import net.minecraft.client.Minecraft;
@@ -81,6 +80,6 @@ public class RequestStopClient {
   }
 
   private static void onKeyDown() {
-    CatnipServices.NETWORK.sendToServer(new RequestStopPacket());
+    TNetworking.sendToServer(new RequestStopPacket());
   }
 }

@@ -63,8 +63,6 @@ public class TTSVoices {
       }
     }
 
-    http.close();
-
     if (!succeeded) {
       defaultVoice = new Voice("en-GB-HollieNeural", "Default", "en-GB");
       values.add(defaultVoice);

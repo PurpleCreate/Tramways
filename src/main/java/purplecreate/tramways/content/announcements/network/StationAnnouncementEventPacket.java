@@ -1,32 +1,27 @@
 package purplecreate.tramways.content.announcements.network;
 
 import de.mrjulsen.crn.api.core.snapshot.BoardEntry;
-import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import purplecreate.tramways.TNetworking;
+import net.minecraft.network.FriendlyByteBuf;
 import purplecreate.tramways.content.announcements.config.AnnouncementVariant;
 import purplecreate.tramways.content.announcements.engine.SoundEngine;
+import purplecreate.tramways.polyfill.ClientboundPacketPayload;
 
 public record StationAnnouncementEventPacket(BlockPos speakerPos, AnnouncementVariant variant, BoardEntry data) implements ClientboundPacketPayload {
-  public static final StreamCodec<ByteBuf, StationAnnouncementEventPacket> STREAM_CODEC = StreamCodec.composite(
-    BlockPos.STREAM_CODEC, StationAnnouncementEventPacket::speakerPos,
-    ByteBufCodecs.COMPOUND_TAG, p -> p.variant.toNbt(),
-    ByteBufCodecs.COMPOUND_TAG, p -> p.data.toNbt(),
-    StationAnnouncementEventPacket::deserializeNbt
-  );
-
-  private static StationAnnouncementEventPacket deserializeNbt(BlockPos speakerPos, CompoundTag variant, CompoundTag data) {
-    return new StationAnnouncementEventPacket(speakerPos, AnnouncementVariant.fromNbt(variant), BoardEntry.fromNbt(data));
+  public static StationAnnouncementEventPacket read(FriendlyByteBuf buf) {
+    return new StationAnnouncementEventPacket(
+      buf.readBlockPos(),
+      AnnouncementVariant.fromNbt(buf.readNbt()),
+      BoardEntry.fromNbt(buf.readNbt())
+    );
   }
 
   @Override
-  public PacketTypeProvider getTypeProvider() {
-    return TNetworking.C_STATION_ANNOUNCEMENT_EVENT;
+  public void write(FriendlyByteBuf buf) {
+    buf.writeBlockPos(speakerPos);
+    buf.writeNbt(variant.toNbt());
+    buf.writeNbt(data.toNbt());
   }
 
   @Override

@@ -1,20 +1,14 @@
 package purplecreate.tramways.content.announcements.network;
 
-import com.mojang.datafixers.util.Function3;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders;
-import net.createmod.catnip.net.base.ClientboundPacketPayload;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
-import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.announcements.engine.files.ClientFileManager;
 import purplecreate.tramways.content.announcements.engine.files.ServerFileManager;
 import purplecreate.tramways.content.announcements.engine.files.TransmissionStatus;
+import purplecreate.tramways.polyfill.ClientboundPacketPayload;
+import purplecreate.tramways.polyfill.ServerboundPacketPayload;
 
 public class UpdateStatusPacket implements BidirectionalPacket<UpdateStatusPacket.Clientbound, UpdateStatusPacket.Serverbound> {
   protected final int id;
@@ -27,13 +21,18 @@ public class UpdateStatusPacket implements BidirectionalPacket<UpdateStatusPacke
     this.details = details;
   }
 
-  protected static <T extends UpdateStatusPacket> StreamCodec<RegistryFriendlyByteBuf, T> codec(Function3<Integer, TransmissionStatus, Component, T> factory) {
-    return StreamCodec.composite(
-      ByteBufCodecs.VAR_INT, p -> p.id,
-      CatnipStreamCodecBuilders.ofEnum(TransmissionStatus.class), p -> p.status,
-      CatnipStreamCodecBuilders.nullable(ComponentSerialization.STREAM_CODEC), p -> p.details,
-      factory
+  public static UpdateStatusPacket read(FriendlyByteBuf buf) {
+    return new UpdateStatusPacket(
+      buf.readVarInt(),
+      buf.readEnum(TransmissionStatus.class),
+      buf.readNullable(FriendlyByteBuf::readComponent)
     );
+  }
+
+  public void write(FriendlyByteBuf buf) {
+    buf.writeVarInt(id);
+    buf.writeEnum(status);
+    buf.writeNullable(details, FriendlyByteBuf::writeComponent);
   }
 
   @Override
@@ -47,15 +46,12 @@ public class UpdateStatusPacket implements BidirectionalPacket<UpdateStatusPacke
   }
 
   public static class Clientbound extends UpdateStatusPacket implements ClientboundPacketPayload {
-    public static final StreamCodec<RegistryFriendlyByteBuf, Clientbound> STREAM_CODEC = codec(Clientbound::new);
-
     public Clientbound(int id, TransmissionStatus status, Component details) {
       super(id, status, details);
     }
 
-    @Override
-    public PacketTypeProvider getTypeProvider() {
-      return TNetworking.C_UPDATE_STATUS;
+    public static Clientbound read(FriendlyByteBuf buf) {
+      return UpdateStatusPacket.read(buf).clientbound();
     }
 
     @Override
@@ -65,15 +61,12 @@ public class UpdateStatusPacket implements BidirectionalPacket<UpdateStatusPacke
   }
 
   public static class Serverbound extends UpdateStatusPacket implements ServerboundPacketPayload {
-    public static final StreamCodec<RegistryFriendlyByteBuf, Serverbound> STREAM_CODEC = codec(Serverbound::new);
-
     public Serverbound(int id, TransmissionStatus status, Component details) {
       super(id, status, details);
     }
 
-    @Override
-    public PacketTypeProvider getTypeProvider() {
-      return TNetworking.S_UPDATE_STATUS;
+    public static Serverbound read(FriendlyByteBuf buf) {
+      return UpdateStatusPacket.read(buf).serverbound();
     }
 
     @Override

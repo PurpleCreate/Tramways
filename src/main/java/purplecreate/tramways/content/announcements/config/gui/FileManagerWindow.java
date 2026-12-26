@@ -23,11 +23,11 @@ import de.mrjulsen.mcdragonlib.util.DLColor;
 import de.mrjulsen.mcdragonlib.util.TextUtils;
 import de.mrjulsen.mcdragonlib.util.math.Rectangle;
 import de.mrjulsen.mcdragonlib.util.properties.Property;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.config.TConfigs;
 import purplecreate.tramways.content.announcements.engine.SoundEngine;
@@ -338,7 +338,7 @@ public class FileManagerWindow extends AbstractTitledWindow {
         cx -= 18 + 1;
         FlatIconButton deleteButton = addComponent(new FlatIconButton(cx, cy, AllIcons.I_TRASH));
         deleteButton.addEventListener(DLGuiStandardEvents.ClickEvent.class, (s, e) -> {
-          CatnipServices.NETWORK.sendToServer(new DeleteFilePacket(info));
+          TNetworking.sendToServer(new DeleteFilePacket(info));
           markedDeleted.set(true);
           return false;
         });
@@ -370,7 +370,7 @@ public class FileManagerWindow extends AbstractTitledWindow {
         nameBox = addComponent(new DLEditableLabel(6, 2, 140, 16));
         nameBox.text.set(info.name());
         nameBox.addEventListener(DLEditableLabel.TextEditedEvent.class, (s, e) -> {
-          CatnipServices.NETWORK.sendToServer(new UpdateFileNamePacket(info, e.text()));
+          TNetworking.sendToServer(new UpdateFileNamePacket(info, e.text()));
           return false;
         });
       }

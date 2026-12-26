@@ -10,11 +10,11 @@ import de.mrjulsen.crn.api.core.query.BoardQuery;
 import de.mrjulsen.crn.api.core.snapshot.BoardEntry;
 import de.mrjulsen.crn.util.ModUtils;
 import net.createmod.catnip.data.Pair;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.announcements.config.AnnouncementConfig;
 import purplecreate.tramways.content.announcements.config.AnnouncementEvent;
 import purplecreate.tramways.content.announcements.config.AnnouncementVariant;
@@ -89,7 +89,7 @@ public class SpeakerBlockEntity extends SmartBlockEntity {
         continue;
       }
 
-      CatnipServices.NETWORK.sendToClientsAround(
+      TNetworking.sendToClientsAround(
         (ServerLevel)level, worldPosition.getCenter(), 50,
         new StationAnnouncementEventPacket(worldPosition, variant, entry)
       );

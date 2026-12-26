@@ -19,7 +19,7 @@ build
 
 # other
 eclipse
-runs
+run
 run-data
 .architectury-transformer
 

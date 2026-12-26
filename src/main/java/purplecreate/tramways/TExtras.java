@@ -72,7 +72,7 @@ public class TExtras {
 
   public static class DisplaySources {
     //public static final RegistryEntry<SignalDisplaySource> SIGNAL = Tramways.REGISTRATE.displaySource("signal", SignalDisplaySource::new).register();
-    public static final RegistryEntry<DisplaySource, StationSpeakerDisplaySource> STATION_SPEAKER = Tramways.REGISTRATE.displaySource("station_speaker", StationSpeakerDisplaySource::new).register();
+    public static final RegistryEntry<StationSpeakerDisplaySource> STATION_SPEAKER = Tramways.REGISTRATE.displaySource("station_speaker", StationSpeakerDisplaySource::new).register();
 
     private static void checkAndAssign(Pair<Block, DisplaySource> pair) {
       if (pair.getFirst() == null || pair.getSecond() == null) return;
@@ -114,7 +114,7 @@ public class TExtras {
   }
 
   public static class DisplayTargets {
-    public static final RegistryEntry<DisplayTarget, SpeakerDisplayTarget> SPEAKER = Tramways.REGISTRATE.displayTarget("speaker", SpeakerDisplayTarget::new).register();
+    public static final RegistryEntry<SpeakerDisplayTarget> SPEAKER = Tramways.REGISTRATE.displayTarget("speaker", SpeakerDisplayTarget::new).register();
 
     public static void register() {}
   }

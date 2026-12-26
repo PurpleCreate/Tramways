@@ -1,26 +1,30 @@
 package purplecreate.tramways.content.announcements.network;
 
-import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.announcements.engine.files.FileInfo;
 import purplecreate.tramways.content.announcements.engine.files.ServerFileManager;
-import purplecreate.tramways.util.TramwaysCodecBuilders;
+import purplecreate.tramways.polyfill.ServerboundPacketPayload;
 
+import java.util.HashSet;
 import java.util.Set;
 
 public record RequestFilesPacket(Set<String> fileNames) implements ServerboundPacketPayload {
-  public static final StreamCodec<ByteBuf, RequestFilesPacket> STREAM_CODEC = StreamCodec.composite(
-    TramwaysCodecBuilders.set(ByteBufCodecs.STRING_UTF8), RequestFilesPacket::fileNames,
-    RequestFilesPacket::new
-  );
+  public static RequestFilesPacket read(FriendlyByteBuf buf) {
+    int size = buf.readVarInt();
+    Set<String> fileNames = new HashSet<>(size);
+    for (int i = 0; i < size; i++) {
+      fileNames.add(buf.readUtf());
+    }
+    return new RequestFilesPacket(fileNames);
+  }
 
   @Override
-  public PacketTypeProvider getTypeProvider() {
-    return TNetworking.S_REQUEST_FILES;
+  public void write(FriendlyByteBuf buf) {
+    buf.writeVarInt(fileNames.size());
+    for (String fileName : fileNames) {
+      buf.writeUtf(fileName);
+    }
   }
 
   @Override

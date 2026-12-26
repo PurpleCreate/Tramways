@@ -1,22 +1,18 @@
 package purplecreate.tramways.content.requestStop.network;
 
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
-import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.requestStop.RequestStopServer;
+import purplecreate.tramways.polyfill.ServerboundPacketPayload;
 
 public class RequestStopPacket implements ServerboundPacketPayload {
-  public static final StreamCodec<ByteBuf, RequestStopPacket> STREAM_CODEC = StreamCodec.of(
-    (buf, p) -> {},
-    (buf) -> new RequestStopPacket()
-  );
+  public static RequestStopPacket read(FriendlyByteBuf buf) {
+    return new RequestStopPacket();
+  }
 
   @Override
-  public PacketTypeProvider getTypeProvider() {
-    return TNetworking.S_REQUEST_STOP;
+  public void write(FriendlyByteBuf buf) {
   }
 
   @Override

@@ -4,11 +4,11 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.LevelResource;
+import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.content.announcements.network.BidirectionalPacket;
 import purplecreate.tramways.content.announcements.network.DatabaseSyncPacket;
@@ -59,7 +59,7 @@ public class ServerFileManager extends AbstractFileManager {
     Objects.requireNonNull(recipient.playerId());
     ServerPlayer player = server.getPlayerList().getPlayer(recipient.playerId());
     if (player != null) {
-      CatnipServices.NETWORK.sendToClient(player, message.clientbound());
+      TNetworking.sendToClient(player, message.clientbound());
     }
   }
 
@@ -91,7 +91,7 @@ public class ServerFileManager extends AbstractFileManager {
   @Override
   protected void onFilesChange() {
     dirty = true;
-    CatnipServices.NETWORK.sendToAllClients(new DatabaseSyncPacket(files));
+    TNetworking.sendToAllClients(new DatabaseSyncPacket(files));
   }
 
   public void save() {
@@ -148,6 +148,6 @@ public class ServerFileManager extends AbstractFileManager {
       }
     }
 
-    CatnipServices.NETWORK.sendToClient(player, new DatabaseSyncPacket(files));
+    TNetworking.sendToClient(player, new DatabaseSyncPacket(files));
   }
 }

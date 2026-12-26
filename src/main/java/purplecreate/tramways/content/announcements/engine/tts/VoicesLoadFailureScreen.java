@@ -40,7 +40,9 @@ public class VoicesLoadFailureScreen extends Screen {
 
   @Override
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    renderBackground(graphics, mouseX, mouseY, partialTick);
     super.render(graphics, mouseX, mouseY, partialTick);
+
     graphics.drawCenteredString(font, TITLE, width / 2, 90, 16777215);
 
     for (int i = 0; i < message.size(); i++) {
@@ -48,7 +50,6 @@ public class VoicesLoadFailureScreen extends Screen {
     }
   }
 
-  @Override
   public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     guiGraphics.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
   }

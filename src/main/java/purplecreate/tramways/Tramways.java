@@ -6,11 +6,11 @@ import net.minecraft.network.chat.Component;
 import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
 import purplecreate.tramways.config.TConfigs;
 import purplecreate.tramways.content.announcements.engine.tts.TTSVoices;
@@ -26,13 +26,15 @@ public class Tramways {
       .defaultCreativeTab(TCreativeTabs.getBaseTab());
   public static final Logger LOGGER = LogUtils.getLogger();
 
-  public Tramways(IEventBus modEventBus, ModContainer container) {
+  public Tramways(FMLJavaModLoadingContext context) {
+    IEventBus modEventBus = context.getModEventBus();
+
     Tramways.REGISTRATE.registerEventListeners(modEventBus);
 
     TBlocks.register();
     TBlockEntities.register();
     TTags.register();
-    TConfigs.register(container);
+    TConfigs.register(context);
     TCreativeTabs.register(modEventBus);
     TExtras.register();
 

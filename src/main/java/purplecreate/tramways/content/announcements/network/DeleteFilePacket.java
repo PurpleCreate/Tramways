@@ -1,22 +1,19 @@
 package purplecreate.tramways.content.announcements.network;
 
-import io.netty.buffer.ByteBuf;
-import net.createmod.catnip.net.base.ServerboundPacketPayload;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.content.announcements.engine.files.FileInfo;
 import purplecreate.tramways.content.announcements.engine.files.ServerFileManager;
+import purplecreate.tramways.polyfill.ServerboundPacketPayload;
 
 public record DeleteFilePacket(FileInfo file) implements ServerboundPacketPayload {
-  public static final StreamCodec<ByteBuf, DeleteFilePacket> STREAM_CODEC = StreamCodec.composite(
-    FileInfo.STREAM_CODEC, DeleteFilePacket::file,
-    DeleteFilePacket::new
-  );
+  public static DeleteFilePacket read(FriendlyByteBuf buf) {
+    return new DeleteFilePacket(FileInfo.fromNetwork(buf));
+  }
 
   @Override
-  public PacketTypeProvider getTypeProvider() {
-    return TNetworking.S_DELETE_FILE;
+  public void write(FriendlyByteBuf buf) {
+    file.toNetwork(buf);
   }
 
   @Override

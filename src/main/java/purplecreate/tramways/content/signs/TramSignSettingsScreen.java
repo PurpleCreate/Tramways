@@ -1,8 +1,8 @@
 package purplecreate.tramways.content.signs;
 
-import net.createmod.catnip.platform.CatnipServices;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.content.signs.demands.SignDemand;
 import purplecreate.tramways.content.signs.network.SaveSignSettingsPacket;
@@ -107,7 +107,7 @@ public class TramSignSettingsScreen extends AbstractSimiScreen {
 
     CompoundTag tag = new CompoundTag();
     demandSettings.saveValues(tag);
-    CatnipServices.NETWORK.sendToServer(
+    TNetworking.sendToServer(
       new SaveSignSettingsPacket(be.getBlockPos(), availableDemands.get(nextDemand), tag)
     );
   }

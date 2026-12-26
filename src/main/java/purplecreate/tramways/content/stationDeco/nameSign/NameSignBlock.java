@@ -1,8 +1,6 @@
 package purplecreate.tramways.content.stationDeco.nameSign;
 
-import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllShapes;
-import com.simibubi.create.foundation.block.IBE;
 import net.createmod.catnip.gui.ScreenOpener;
 import net.createmod.catnip.data.Iterate;
 import net.createmod.catnip.math.VoxelShaper;
@@ -10,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -26,16 +23,18 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import purplecreate.tramways.TBlockEntities;
+import purplecreate.tramways.polyfill.BlockPolyfill;
+import purplecreate.tramways.polyfill.IBEPolyfill;
+import purplecreate.tramways.polyfill.ItemInteractionResult;
 import purplecreate.tramways.util.Env;
 
 import java.util.List;
 
-public class NameSignBlock extends HorizontalDirectionalBlock implements IBE<NameSignBlockEntity> {
-  private static final MapCodec<NameSignBlock> CODEC = simpleCodec(NameSignBlock::new);
+public class NameSignBlock extends HorizontalDirectionalBlock implements IBEPolyfill<NameSignBlockEntity>, BlockPolyfill {
   public static final BooleanProperty EXTENDED = BlockStateProperties.EXTENDED;
 
   public static final VoxelShaper shape =
@@ -49,11 +48,6 @@ public class NameSignBlock extends HorizontalDirectionalBlock implements IBE<Nam
   }
 
   @Override
-  protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-    return CODEC;
-  }
-
-  @Override
   public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
     Env.unsafeRunWhenOn(Env.CLIENT, () -> () ->
       openScreen(level, pos)
@@ -62,7 +56,7 @@ public class NameSignBlock extends HorizontalDirectionalBlock implements IBE<Nam
   }
 
   @Override
-  protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+  public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     return onBlockEntityUseItemOn(level, pos, (be) -> be.applyItem(player.getItemInHand(hand)));
   }
 

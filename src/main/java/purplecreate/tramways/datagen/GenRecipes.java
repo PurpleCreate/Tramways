@@ -4,8 +4,7 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.entry.BlockEntry;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -27,7 +26,7 @@ import purplecreate.tramways.content.stationDeco.nameSign.NameSignBlock;
 import static com.tterrag.registrate.providers.RegistrateRecipeProvider.inventoryTrigger;
 
 public class GenRecipes {
-  private static Criterion<InventoryChangeTrigger.TriggerInstance> unlockedByItem(ItemLike item) {
+  private static CriterionTriggerInstance unlockedByItem(ItemLike item) {
     return inventoryTrigger(
       ItemPredicate.Builder
         .item()
@@ -36,7 +35,7 @@ public class GenRecipes {
     );
   }
 
-  private static Criterion<InventoryChangeTrigger.TriggerInstance> unlockedByItemTag(TagKey<Item> tag) {
+  private static CriterionTriggerInstance unlockedByItemTag(TagKey<Item> tag) {
     return inventoryTrigger(
       ItemPredicate.Builder
         .item()

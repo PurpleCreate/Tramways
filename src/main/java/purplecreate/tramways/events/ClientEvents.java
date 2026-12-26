@@ -1,12 +1,12 @@
 package purplecreate.tramways.events;
 
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import purplecreate.tramways.content.announcements.engine.SoundEngine;
 import purplecreate.tramways.content.announcements.engine.files.ClientFileManager;
 import purplecreate.tramways.content.requestStop.RequestStopClient;
@@ -24,7 +24,9 @@ public class ClientEvents {
   }
 
   @SubscribeEvent
-  public static void onClientTickStart(ClientTickEvent.Pre event) {
+  public static void onClientTickStart(TickEvent.ClientTickEvent event) {
+    if (event.phase != TickEvent.Phase.START)
+      return;
     if (!isGameActive())
       return;
 
