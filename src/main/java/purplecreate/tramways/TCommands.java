@@ -8,6 +8,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import purplecreate.tramways.content.announcements.config.gui.FileManagerWindow;
+import purplecreate.tramways.events.ClientEvents;
 
 @EventBusSubscriber(Dist.CLIENT)
 public class TCommands {
@@ -19,14 +20,18 @@ public class TCommands {
         .then(
           literal("filemanager")
             .executes(stack -> {
-              DLWindow.openWindow(m -> new FileManagerWindow(m, FileManagerWindow.forceAdminMode()));
+              ClientEvents.deferTask(() -> {
+                DLWindow.openWindow(m -> new FileManagerWindow(m, FileManagerWindow.forceAdminMode()));
+              });
               return 1;
             })
             .then(
               literal("admin")
                 .requires(stack -> stack.hasPermission(2))
                 .executes(stack -> {
-                  DLWindow.openWindow(m -> new FileManagerWindow(m, true));
+                  ClientEvents.deferTask(() -> {
+                    DLWindow.openWindow(m -> new FileManagerWindow(m, true));
+                  });
                   return 1;
                 })
             )
