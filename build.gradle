@@ -27,6 +27,10 @@ legacyForge {
       systemProperty "forge.logging.markers", ""
       systemProperty "forge.logging.console.level", "debug"
 
+      var dir = "runs/${name}"
+      file(dir).mkdirs()
+      gameDirectory = file(dir)
+
       // snr is stupid
       systemProperty "log4j2.configurationFile", new File(buildDir, "moddev/${name}Log4j2.xml").toURI().toString()
     }
