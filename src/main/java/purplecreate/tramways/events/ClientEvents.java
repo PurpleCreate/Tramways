@@ -12,8 +12,12 @@ import purplecreate.tramways.content.announcements.engine.files.ClientFileManage
 import purplecreate.tramways.content.requestStop.RequestStopClient;
 import purplecreate.tramways.content.stationDeco.nameSign.info.NameSignInfo;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @EventBusSubscriber(Dist.CLIENT)
 public class ClientEvents {
+  private static final List<Runnable> deferredTasks = new ArrayList<>();
   private static boolean lastPauseState;
 
   static {
@@ -23,10 +27,24 @@ public class ClientEvents {
     }
   }
 
+  public static void deferTask(Runnable task) {
+    deferredTasks.add(task);
+  }
+
   @SubscribeEvent
   public static void onClientTickStart(TickEvent.ClientTickEvent event) {
     if (event.phase != TickEvent.Phase.START)
       return;
+
+    for (Runnable task : deferredTasks) {
+      try {
+        task.run();
+      } catch (Exception e) {
+        throw new RuntimeException("Queued task failed", e);
+      }
+    }
+    deferredTasks.clear();
+
     if (!isGameActive())
       return;
 
