@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "purplecreate.tramways.mixins",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "tramways.mixins.refmap.json",
   "mixins": [
     "AbstractContraptionEntityAccessor",
     "ConnectedGirderModelMixin",

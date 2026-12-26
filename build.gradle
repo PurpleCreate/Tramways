@@ -68,8 +68,9 @@ legacyForge {
   }
 }
 
+Provider<RegularFile> refmap
 mixin {
-  add sourceSets.main, "tramways.mixins.refmap.json"
+  refmap = add(sourceSets.main, "tramways.mixins.refmap.json")
   config "tramways.mixins.json"
 }
 
@@ -192,6 +193,7 @@ jar {
 
 shadowJar {
   archiveClassifier = null
+  from(refmap)
   configurations = [project.configurations.shadow]
   relocate("javazoom.jl", "purplecreate.tramways.javazoom.jl")
 }
