@@ -112,10 +112,16 @@ public enum TNetworking {
         .decoder(codec)
         .consumerNetworkThread((packet, contextSupplier) -> {
           NetworkEvent.Context context = contextSupplier.get();
-          switch (context.getDirection()) {
-            case PLAY_TO_CLIENT -> handleClientbound((ClientboundPacketPayload)packet, context);
-            case PLAY_TO_SERVER -> handleServerbound((ServerboundPacketPayload)packet, context);
-          }
+          context.enqueueWork(() -> {
+            try {
+              switch (context.getDirection()) {
+                case PLAY_TO_CLIENT -> handleClientbound((ClientboundPacketPayload) packet, context);
+                case PLAY_TO_SERVER -> handleServerbound((ServerboundPacketPayload) packet, context);
+              }
+            } finally {
+              context.setPacketHandled(true);
+            }
+          });
         })
         .add();
     }

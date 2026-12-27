@@ -31,7 +31,7 @@ public class ConfigureButton extends AbstractButton {
   protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     ResourceLocation bg = isHovered ? AllKeys.isMouseButtonDown(0) ? SPRITE_DOWN : SPRITE_HOVER : SPRITE;
     int textColor = (active ? 0xFFFFFF : 0xA0A0A0) | Mth.ceil(alpha * 255.0F) << 24;
-    graphics.blitNineSliced(bg, getX(), getY(), width, height, 6, 18, 18, 0, 0);
+    graphics.blitNineSliced(bg, getX(), getY(), width, height, 6, 0, 0, 18, 18);
     renderString(graphics, Minecraft.getInstance().font, textColor);
   }
 
