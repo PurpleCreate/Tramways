@@ -1,6 +1,5 @@
 package purplecreate.tramways.content.announcements.config;
 
-import com.simibubi.create.content.trains.schedule.ScheduleRuntime;
 import de.mrjulsen.crn.api.core.snapshot.StopSnapshot;
 import de.mrjulsen.crn.api.core.snapshot.BoardEntry;
 import purplecreate.tramways.content.announcements.train.TrainEntry;
@@ -10,6 +9,20 @@ import java.util.List;
 import java.util.function.Function;
 
 public class Variables {
+  public static boolean test = false;
+  
+  private static String maybeTestHandleStopover(List<StopSnapshot> list, int i, String variable) {
+    if (test) {
+      if (variable.equals("station_name")) {
+        return i < 0 || i >= list.size() ? "" : list.get(i).station().displayName();
+      }
+      
+      return null;
+    }
+    
+    return VariableManagerAccessor.tramways$handleStopover(list, i, variable);
+  }
+  
   public static String replace(String input, Function<String, String> replacementGetter) {
     StringBuilder output = new StringBuilder();
 
@@ -45,9 +58,7 @@ public class Variables {
 
   public static String replace(TrainEntry data, String input) {
     return replace(input, variable -> {
-      boolean stopped = data.getTrain().runtime.state != ScheduleRuntime.State.IN_TRANSIT;
-
-      List<StopSnapshot> service = data.journeySnapshot().stops();
+      List<StopSnapshot> service = data.getServiceStops();
       List<StopSnapshot> stopovers = data.getStopovers();
 
       if (variable.equals("via")) {
@@ -57,20 +68,20 @@ public class Variables {
       } else if (variable.equals("carriages")) {
         return "" + data.trainSnapshot().carriageCount();
       } else if (variable.startsWith("origin.")) {
-        return VariableManagerAccessor.tramways$handleStopover(service, 0, variable.substring(7));
+        return maybeTestHandleStopover(service, 0, variable.substring(7));
       } else if (variable.startsWith("destination.")) {
-        return VariableManagerAccessor.tramways$handleStopover(service, service.size() - 1, variable.substring(12));
+        return maybeTestHandleStopover(service, service.size() - 1, variable.substring(12));
       } else if (variable.startsWith("next.")) {
-        int i = stopped ? 0 : 1;
+        int i = data.isWaitingAtStation() ? 0 : 1;
         if (data.getStopovers().size() == i)
-          return VariableManagerAccessor.tramways$handleStopover(service, service.size() - 1, variable.substring(5));
-        return VariableManagerAccessor.tramways$handleStopover(stopovers, i, variable.substring(5));
+          return maybeTestHandleStopover(service, service.size() - 1, variable.substring(5));
+        return maybeTestHandleStopover(stopovers, i, variable.substring(5));
       } else if (variable.startsWith("this.")) {
-        if (data.getStopovers().isEmpty())
-          return VariableManagerAccessor.tramways$handleStopover(service, service.size() - 1, variable.substring(5));
-        if (!stopped)
-          return VariableManagerAccessor.tramways$handleStopover(stopovers, 0, variable.substring(5));
-        return VariableManagerAccessor.tramways$handleStopover(service, data.journeySnapshot().currentStopIndex(), variable.substring(5));
+        //if (data.getStopovers().isEmpty())
+        //  return maybeTestHandleStopover(service, service.size() - 1, variable.substring(5));
+        //if (!data.isWaitingAtStation())
+        //  return maybeTestHandleStopover(stopovers, 0, variable.substring(5));
+        return maybeTestHandleStopover(service, data.indexOfCurrentStop(), variable.substring(5));
       }
 
       return null;
