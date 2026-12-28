@@ -7,6 +7,8 @@ import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.content.announcements.engine.MP3AudioStream;
@@ -168,18 +170,21 @@ public record FileInfo(
   public enum Type {
     UNKNOWN("") {
       @Override
+      @OnlyIn(Dist.CLIENT)
       public AudioStream createAudioStream(InputStream stream) throws IOException {
         throw new RuntimeException("No implementation");
       }
     },
     OPUS(".ogg") {
       @Override
+      @OnlyIn(Dist.CLIENT)
       public AudioStream createAudioStream(InputStream stream) throws IOException {
         return new OggAudioStream(stream);
       }
     },
     MPEG(".mp3") {
       @Override
+      @OnlyIn(Dist.CLIENT)
       public AudioStream createAudioStream(InputStream stream) throws IOException {
         return new MP3AudioStream(stream);
       }
@@ -191,6 +196,7 @@ public record FileInfo(
       this.extension = extension;
     }
 
+    @OnlyIn(Dist.CLIENT)
     public abstract AudioStream createAudioStream(InputStream stream) throws IOException;
 
     public static String[] getPatterns() {
