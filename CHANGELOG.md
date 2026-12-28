@@ -1,14 +1,15 @@
-This is the last update which will be made available for Fabric
-
-- Announcement System Overhaul
-  - You can now configure the announcements in-game (json config is deprecated and will NOT be automatically converted)
-  - TTS is fixed
-- New Languages (completeness varies, see [Crowdin](https://crowdin.com/project/create-tramways) for details)
-  - German (Doppel_R)
-  - Portuguese (Aquela limonada)
-  - Japanese (Koronteto)
-  - Russian (Ephodoko)
-  - Ukranian (hattratt)
-- Mod now supports 1.21.1
-- Mod is now Create Railways Navigator 0.10.0 and DragonLib 3 compatible
-- Various other bug fixes
+- TTS and sound system is actually fixed this time
+- Include missing required library (1.21.1)
+- Fix dedicated server crash (1.21.1)
+- Fix crash when disassembling trains
+- Fix audio playing when schedule paused/removed
+- Fix chat window staying open after running file manager command
+- Fix and update ponders
+- Languages (completeness varies, see [Crowdin](https://crowdin.com/project/create-tramways) for details)
+  - New: Czech (ArtMinerCZ)
+  - New: Spanish (Nahulight and Alex Craft)
+  - New: Dutch (Casper05426)
+  - New: Portuguese, Brazilian (Faariaz)
+  - New: Turkish (egemenaksoy)
+  - Updated: Simplified Chinese (Andepthy)
+- Now Create Railways Navigator 0.10.1 compatible
