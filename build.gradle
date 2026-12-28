@@ -64,7 +64,7 @@ publishing {
   publications {
     mavenJava(MavenPublication) {
       artifactId = mod_id + "-neoforge"
-      from components.java
+      from components.shadow
     }
   }
 
