@@ -33,6 +33,14 @@ public abstract class AbstractFileManager {
   public abstract File getFolder();
   protected abstract <T extends BidirectionalPacket<?, ?>> void send(Recipient recipient, T message);
 
+  public boolean isInitialized() {
+    return initialized;
+  }
+
+  public boolean isDestroyed() {
+    return destroyed;
+  }
+
   public void init() {
     if (initialized) throw new RuntimeException("Already initialised");
     initialized = true;

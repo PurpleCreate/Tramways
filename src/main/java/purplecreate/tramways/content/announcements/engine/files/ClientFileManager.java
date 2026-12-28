@@ -15,6 +15,7 @@ public class ClientFileManager extends AbstractFileManager {
   private static ClientFileManager lastInstance;
 
   private final Minecraft mc;
+  private final List<Runnable> initTasks = new ArrayList<>();
   protected final Map<Integer, UploadHistoryItem> uploadHistory = new HashMap<>();
 
   private ClientFileManager(Minecraft mc) {
@@ -37,6 +38,18 @@ public class ClientFileManager extends AbstractFileManager {
   @Override
   protected <T extends BidirectionalPacket<?, ?>> void send(Recipient recipient, T message) {
     CatnipServices.NETWORK.sendToServer(message.serverbound());
+  }
+
+  @Override
+  protected void onInit() {
+    for (Runnable task : initTasks) {
+      try {
+        task.run();
+      } catch (Exception e) {
+        throw new RuntimeException("Queued task failed", e);
+      }
+    }
+    initTasks.clear();
   }
 
   @Override
@@ -67,21 +80,29 @@ public class ClientFileManager extends AbstractFileManager {
   }
 
   public void handleSyncPacket(List<FileInfo> serverFiles) {
-    this.files.clear();
+    Runnable task = () -> {
+      this.files.clear();
 
-    String[] _downloadedFiles = getFolder().list();
-    Set<String> downloadedFiles = _downloadedFiles == null ? Set.of() : Set.of(_downloadedFiles);
-    Set<String> toRequest = new HashSet<>();
+      String[] _downloadedFiles = getFolder().list();
+      Set<String> downloadedFiles = _downloadedFiles == null ? Set.of() : Set.of(_downloadedFiles);
+      Set<String> toRequest = new HashSet<>();
 
-    for (FileInfo info : serverFiles) {
-      if (downloadedFiles.contains(info.getRealLocation(getFolder()).getName())) {
-        this.files.add(info);
-      } else {
-        toRequest.add(info.name());
+      for (FileInfo info : serverFiles) {
+        if (downloadedFiles.contains(info.getRealLocation(getFolder()).getName())) {
+          this.files.add(info);
+        } else {
+          toRequest.add(info.name());
+        }
       }
-    }
 
-    CatnipServices.NETWORK.sendToServer(new RequestFilesPacket(toRequest));
+      CatnipServices.NETWORK.sendToServer(new RequestFilesPacket(toRequest));
+    };
+
+    if (isInitialized()) {
+      task.run();
+    } else {
+      initTasks.add(task);
+    }
   }
 
   public record UploadHistoryItem(int id, FileInfo info, TransmissionStatus status, Component details) {
