@@ -38,10 +38,6 @@ public record TrainEntry(
     return tag;
   }
 
-  public Train getTrain() {
-    return Create.RAILWAYS.trains.get(trainSnapshot.trainId());
-  }
-
   public boolean isWaitingAtStation() {
     return trainSnapshot != null && trainSnapshot.liveState() == LiveTrainState.AT_STATION;
   }
@@ -57,9 +53,17 @@ public record TrainEntry(
       .orElseGet(trainSnapshot::trainName);
   }
 
+  public List<StopSnapshot> getServiceStops() {
+    return journeySnapshot.servedStops(getOperatingSection().orElse(null), isWaitingAtStation());
+  }
+
+  public int indexOfCurrentStop() {
+    return journeySnapshot.servedStopIndex(getOperatingSection().orElse(null), isWaitingAtStation());
+  }
+
   public List<StopSnapshot> getRemainingStops() {
-    List<StopSnapshot> service = journeySnapshot.stops();
-    int current = journeySnapshot.currentStopIndex();
+    List<StopSnapshot> service = getServiceStops();
+    int current = indexOfCurrentStop();
     return current < 0 ? service : service.subList(current, service.size());
   }
 
