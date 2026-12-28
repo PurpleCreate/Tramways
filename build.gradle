@@ -17,6 +17,8 @@ version = "${mod_version}-mc${minecraft_version}" + (buildNumber != null ? "-${b
 legacyForge {
   version = "${minecraft_version}-${forge_version}"
 
+  addModdingDependenciesTo(sourceSets.test)
+
   parchment {
     minecraftVersion = minecraft_version
     mappingsVersion = parchment_version
@@ -113,6 +115,15 @@ dependencies {
 
   // additional libs
   additionalRuntimeClasspath(shadow("javazoom:jlayer:${jlayer_version}"))
+
+  // testing
+  testImplementation("org.junit.jupiter:junit-jupiter:5.7.1")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+// testing
+test {
+  useJUnitPlatform()
 }
 
 // publishing
