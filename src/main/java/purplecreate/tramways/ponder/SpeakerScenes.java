@@ -17,8 +17,12 @@ public class SpeakerScenes {
 
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(speaker))
-      .text("Using speakers is as simple as placing it on a train, assembling it, and giving it a schedule!");
-    scene.idle(60);
+      .text("Use the 'Configure Announcements' instruction to set up your announcements");
+    scene.idle(80);
+    scene.overlay().showText(60)
+      .pointAt(util.vector().topOf(speaker))
+      .text("Once you've finished, place a speaker on to a train, assemble it, and give it your configured schedule!");
+    scene.idle(80);
   }
 
   public static void station(SceneBuilder scene, SceneBuildingUtil util) {
@@ -47,10 +51,14 @@ public class SpeakerScenes {
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(displayLink))
       .text("Use a display link on a station to announce the station's arrivals");
-    scene.idle(60);
+    scene.idle(80);
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(displayLink))
-      .text("Make sure to leave the display link set to 'Train Station Summary'");
-    scene.idle(60);
+      .text("Make sure to set the display link to 'Station Speaker Source'");
+    scene.idle(80);
+    scene.overlay().showText(60)
+      .pointAt(util.vector().topOf(displayLink))
+      .text("You can configure the station announcements from the Display Link menu");
+    scene.idle(80);
   }
 }

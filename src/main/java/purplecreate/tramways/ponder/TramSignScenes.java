@@ -43,7 +43,7 @@ public class TramSignScenes {
     scene.overlay().showControls(util.vector().topOf(targetTrack), Pointing.DOWN, 60)
       .rightClick()
       .withItem(TBlocks.TRAM_SIGN.asStack());
-    scene.idle(60);
+    scene.idle(80);
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(targetTrack))
       .text("Click on the track and place the sign nearby");
@@ -62,7 +62,7 @@ public class TramSignScenes {
     scene.overlay().showControls(util.vector().topOf(tramSign), Pointing.DOWN, 60)
       .rightClick()
       .withItem(AllItems.WRENCH.asStack());
-    scene.idle(60);
+    scene.idle(80);
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("Click on the sign with a wrench to change it's settings");
@@ -102,15 +102,15 @@ public class TramSignScenes {
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("The speed limit sign demand changes the speed of an automatic train");
-    scene.idle(60);
+    scene.idle(80);
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("If the train needs to slow down, it will start doing so before reaching the sign");
-    scene.idle(60);
+    scene.idle(80);
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("If the train needs to speed up, it will do so after passing the sign");
-    scene.idle(60);
+    scene.idle(80);
   }
 
   public static void signDemandWhistle(SceneBuilder scene, SceneBuildingUtil util) {
@@ -134,11 +134,11 @@ public class TramSignScenes {
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("The whistle sign demand will make an automatic train whistle");
-    scene.idle(60);
+    scene.idle(80);
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("It'll whistle on the approach towards the sign");
-    scene.idle(60);
+    scene.idle(80);
   }
 
   public static void signDemandTemporaryLimits(SceneBuilder scene, SceneBuildingUtil util) {
@@ -162,18 +162,18 @@ public class TramSignScenes {
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("The temporary speed limit sign demand will set an automatic train's speed limit");
-    scene.idle(60);
+    scene.idle(80);
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("This speed limit will be in place until a temporary speed limit end sign is reached");
-    scene.idle(60);
+    scene.idle(80);
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("Once the end sign is reached, the train will return to it's original speed");
-    scene.idle(60);
+    scene.idle(80);
     scene.overlay().showText(60)
       .pointAt(util.vector().topOf(tramSign))
       .text("The train will ignore any normal speed limits whilst in a temporary speed limit");
-    scene.idle(60);
+    scene.idle(80);
   }
 }
