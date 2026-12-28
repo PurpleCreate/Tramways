@@ -131,7 +131,7 @@ publishing {
   publications {
     mavenJava(MavenPublication) {
       artifactId = mod_id + "-forge"
-      from components.java
+      from components.shadow
     }
   }
 
