@@ -126,54 +126,6 @@ test {
   useJUnitPlatform()
 }
 
-// publishing
-publishing {
-  publications {
-    mavenJava(MavenPublication) {
-      artifactId = mod_id + "-forge"
-      from components.shadow
-    }
-  }
-
-  repositories {
-    maven {
-      name = "Github"
-      url = "file://${System.getProperty('user.home')}/Documents/purplecreatemaven"
-    }
-  }
-}
-
-publishMods {
-  type = STABLE
-  file = tasks.shadowJar.archiveFile
-  version.set(mod_version)
-  changelog = file("CHANGELOG.md").text
-
-  curseforge {
-    displayName = "${mod_version} for Forge 1.20.1"
-    projectId = curseforge_id
-    accessToken = System.getenv("CURSEFORGE_TOKEN")
-    minecraftVersions.add(minecraft_version)
-    modLoaders.add("forge")
-    client = true
-    server = true
-
-    requires("create")
-    requires("create-railways-navigator")
-  }
-
-  modrinth {
-    displayName = "${mod_version} for Forge 1.20.1"
-    projectId = modrinth_id
-    accessToken = System.getenv("MODRINTH_TOKEN")
-    minecraftVersions.add(minecraft_version)
-    modLoaders.add("forge")
-
-    requires("create")
-    requires("create-railways-navigator")
-  }
-}
-
 // mods.toml
 tasks.withType(ProcessResources).configureEach {
   var replaceProperties = [
@@ -226,4 +178,54 @@ idea {
         downloadSources = true
         downloadJavadoc = true
     }
+}
+
+// publishing
+publishing {
+  publications {
+    mavenJava(MavenPublication) {
+      artifactId = mod_id + "-forge"
+      from components.shadow
+    }
+  }
+
+  repositories {
+    maven {
+      name = "Github"
+      url = "file://${System.getProperty('user.home')}/Documents/purplecreatemaven"
+    }
+  }
+}
+
+publishMods {
+  type = STABLE
+  file = tasks.reobfShadowJar.archiveFile
+  version.set(mod_version)
+  changelog = file("CHANGELOG.md").text
+
+  dryRun = true
+
+  curseforge {
+    displayName = "${mod_version} for Forge 1.20.1"
+    projectId = curseforge_id
+    accessToken = System.getenv("CURSEFORGE_TOKEN")
+    minecraftVersions.add(minecraft_version)
+    modLoaders.add("forge")
+    client = true
+    server = true
+
+    requires("create")
+    requires("create-railways-navigator")
+  }
+
+  modrinth {
+    displayName = "${mod_version} for Forge 1.20.1"
+    projectId = modrinth_id
+    accessToken = System.getenv("MODRINTH_TOKEN")
+    minecraftVersions.add(minecraft_version)
+    modLoaders.add("forge")
+
+    requires("create")
+    requires("create-railways-navigator")
+  }
 }
