@@ -1,15 +1,3 @@
-- TTS and sound system is actually fixed this time
-- Include missing required library (1.21.1)
-- Fix dedicated server crash (1.21.1)
-- Fix crash when disassembling trains
-- Fix audio playing when schedule paused/removed
-- Fix chat window staying open after running file manager command
-- Fix and update ponders
-- Languages (completeness varies, see [Crowdin](https://crowdin.com/project/create-tramways) for details)
-  - New: Czech (ArtMinerCZ)
-  - New: Spanish (Nahulight and Alex Craft)
-  - New: Dutch (Casper05426)
-  - New: Portuguese, Brazilian (Faariaz)
-  - New: Turkish (egemenaksoy)
-  - Updated: Simplified Chinese (Andepthy)
-- Now Create Railways Navigator 0.10.1 compatible
+- Fix client disconnect on dedicated servers due to loading clientsided classes
+- Fix sound file database syncing issue
+- Decrease default file chunk size to below vanilla packet cap
