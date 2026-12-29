@@ -28,8 +28,12 @@ public record RequestFilesPacket(Set<String> fileNames) implements ServerboundPa
     ServerFileManager fm = ServerFileManager.getInstance(player.server);
 
     for (FileInfo info : fm.getFiles()) {
-      if (!fileNames.contains(info.name().toLowerCase())) continue;
-      fm.startTransmittingFromDatabase(player, info);
+      for (String fileName : fileNames) {
+        if (info.name().equalsIgnoreCase(fileName)) {
+          fm.startTransmittingFromDatabase(player, info);
+          break;
+        }
+      }
     }
   }
 }
