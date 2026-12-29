@@ -217,7 +217,13 @@ public record FileInfo(
     public abstract AudioStream createAudioStream(InputStream stream) throws IOException;
 
     public static String[] getPatterns() {
-      return Arrays.stream(values()).map(t -> "*" + t.extension).toArray(String[]::new);
+      int i = 0;
+      String[] patterns = new String[Type.values().length - 1];
+      for (Type type : Type.values()) {
+        if (type == UNKNOWN) continue;
+        patterns[i++] = "*" + type.extension;
+      }
+      return patterns;
     }
 
     public String getExtension() {
