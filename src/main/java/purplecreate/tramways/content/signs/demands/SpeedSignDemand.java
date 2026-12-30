@@ -66,7 +66,7 @@ public class SpeedSignDemand extends SignDemand {
     double u = Math.abs(train.speed); // initial velocity
 
     if (v >= u) {
-      if (distance >= 1) return null;
+      if (distance >= Math.max(1, u * 1.1)) return null;
     } else {
       float a = train.acceleration(); // acceleration
       double s = ((v * v) - (u * u)) / (2 * a); // displacement (distance)

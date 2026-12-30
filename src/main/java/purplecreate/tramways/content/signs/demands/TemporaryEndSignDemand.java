@@ -31,7 +31,7 @@ public class TemporaryEndSignDemand extends SignDemand {
 
   @Override
   public Result execute(CompoundTag tag, Train train, double distance) {
-    if (distance < 1) {
+    if (distance < Math.max(1, Math.abs(train.speed) * 1.1)) {
       return new Result().restorePermanent();
     }
 
