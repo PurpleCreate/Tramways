@@ -45,6 +45,11 @@ public class ClientFileManager extends AbstractFileManager {
   }
 
   @Override
+  protected boolean isDisconnected(Recipient recipient) {
+    return !isInitialized() || isDestroyed();
+  }
+
+  @Override
   protected <T extends BidirectionalPacket<?, ?>> void send(Recipient recipient, T message) {
     TNetworking.sendToServer(message.serverbound());
   }

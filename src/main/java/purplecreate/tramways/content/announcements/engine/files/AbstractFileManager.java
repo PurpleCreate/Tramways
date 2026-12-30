@@ -33,6 +33,7 @@ public abstract class AbstractFileManager {
 
   public abstract File getFolder();
   protected abstract Logger getLogger();
+  protected abstract boolean isDisconnected(Recipient recipient);
   protected abstract <T extends BidirectionalPacket<?, ?>> void send(Recipient recipient, T message);
 
   public boolean isInitialized() {
@@ -61,6 +62,17 @@ public abstract class AbstractFileManager {
   }
 
   public void tick() {
+    for (Map.Entry<Recipient, byte[]> entry : receiving.entrySet()) {
+      Recipient recipient = entry.getKey();
+
+      if (isDisconnected(recipient)) {
+        getLogger().debug("[stream {}] Can no longer receive from recipient, closing stream", recipient);
+        receiving.remove(recipient);
+        receivingInfo.remove(recipient);
+        receivedLength.remove(recipient);
+      }
+    }
+
     transmit();
   }
 
@@ -129,6 +141,13 @@ public abstract class AbstractFileManager {
     for (Map.Entry<Recipient, InputStream> entry : entries) {
       Recipient recipient = entry.getKey();
       InputStream stream = entry.getValue();
+
+      if (isDisconnected(recipient)) {
+        getLogger().debug("[stream {}] Can no longer transmit to recipient, closing stream", recipient);
+        removeTransmission(recipient);
+        continue;
+      }
+
       int offset = transmittingOffset.get(recipient);
 
       if (!transmissionStatus.get(recipient).shouldTransmit)
