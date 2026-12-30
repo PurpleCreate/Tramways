@@ -238,7 +238,7 @@ public abstract class AbstractFileManager {
     }
 
     receiving.put(recipient, new byte[info.fileSize()]);
-    receivingInfo.put(recipient, info.copyWithPlayer(player));
+    receivingInfo.put(recipient, player == null ? info : info.copyWithPlayer(player));
     receivedLength.put(recipient, 0);
     getLogger().debug("[stream {}] Accepted stream of file \"{}\" from {}", recipient, info.name(), player == null ? "server" : player.getGameProfile().getName());
     send(recipient, new UpdateStatusPacket(id, TransmissionStatus.PROGRESSING, Component.literal("0%")));
