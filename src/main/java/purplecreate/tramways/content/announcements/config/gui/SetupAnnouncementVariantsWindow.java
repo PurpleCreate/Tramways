@@ -19,6 +19,7 @@ import de.mrjulsen.mcdragonlib.client.gui.widgets.components.DLAbstractDataView.
 import de.mrjulsen.mcdragonlib.client.gui.widgets.components.DLButton;
 import de.mrjulsen.mcdragonlib.client.gui.widgets.components.DLCycleButton;
 import de.mrjulsen.mcdragonlib.client.gui.widgets.components.DLPanel;
+import de.mrjulsen.mcdragonlib.client.gui.widgets.components.DLScrollBar;
 import de.mrjulsen.mcdragonlib.client.gui.widgets.layout.FlowLayout;
 import de.mrjulsen.mcdragonlib.client.gui.widgets.layout.TableLayout;
 import de.mrjulsen.mcdragonlib.client.gui.widgets.layout.TableLayout.ColumnSizeMode;
@@ -41,6 +42,7 @@ import purplecreate.tramways.content.announcements.config.instructions.Announcem
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -117,12 +119,23 @@ public class SetupAnnouncementVariantsWindow extends AbstractAnnouncementsWindow
   }
 
   private void reloadInstructions(OptionEntry<Integer> entry, AnnouncementVariant variant) {
+    DLScrollBar scrollBar = null;
+    for (DLGuiComponent c : view.getComponents()) {
+      if (c instanceof DLScrollBar s) {
+        scrollBar = s;
+        break;
+      }
+    }
+    Objects.requireNonNull(scrollBar);
+
+    double scrollRestore = scrollBar.value.get();
     List<Integer> list = new ArrayList<>();
     for (int i = 0; i < variant.count(); i++) {
       list.add(i);
     }
     list.add(-1); // the add button
     entry.dataView.items.set(list);
+    scrollBar.value.set(scrollRestore);
   }
 
   private class InstructionConfig extends DLGuiComponent {
@@ -135,6 +148,7 @@ public class SetupAnnouncementVariantsWindow extends AbstractAnnouncementsWindow
       AnnouncementInstruction instruction = variant.get(index);
 
       CreateItemPicker<ResourceLocation> instructionType = addComponent(new CreateItemPicker<>(0, 0, 0));
+      instructionType.inputConsumptionPolicy.set(type -> true);
       instructionType.formatter.set(id -> Component.translatable(id.getNamespace() + ".announcements.instruction." + id.getPath()));
       instructionType.items.addAll(AnnouncementInstruction.getAll());
       instructionType.selectedItem.set(Optional.ofNullable(instruction.getId()));
