@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.ListIterator;
 import java.util.Objects;
+import java.util.UUID;
 
 public class ServerFileManager extends AbstractFileManager {
   private static final Logger LOGGER = LogUtils.getLogger();
@@ -61,6 +62,13 @@ public class ServerFileManager extends AbstractFileManager {
   @Override
   public File getFolder() {
     return server.getWorldPath(new LevelResource(Tramways.ID)).resolve("file_storage").toFile();
+  }
+
+  @Override
+  protected boolean isDisconnected(Recipient recipient) {
+    UUID id = recipient.playerId();
+    if (id == null) return true;
+    return server.getPlayerList().getPlayer(id) == null;
   }
 
   @Override
