@@ -4,11 +4,13 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.mojang.logging.LogUtils;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.LevelResource;
+import org.slf4j.Logger;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.content.announcements.network.BidirectionalPacket;
 import purplecreate.tramways.content.announcements.network.DatabaseSyncPacket;
@@ -22,6 +24,7 @@ import java.util.ListIterator;
 import java.util.Objects;
 
 public class ServerFileManager extends AbstractFileManager {
+  private static final Logger LOGGER = LogUtils.getLogger();
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
   private static MinecraftServer lastServer;
@@ -29,6 +32,7 @@ public class ServerFileManager extends AbstractFileManager {
 
   private final MinecraftServer server;
   private boolean dirty;
+  private boolean sync;
 
   private ServerFileManager(MinecraftServer server) {
     this.server = server;
@@ -47,6 +51,11 @@ public class ServerFileManager extends AbstractFileManager {
     lastInstance = new ServerFileManager(server);
 
     return lastInstance;
+  }
+
+  @Override
+  protected Logger getLogger() {
+    return LOGGER;
   }
 
   @Override
@@ -76,8 +85,9 @@ public class ServerFileManager extends AbstractFileManager {
           files.add(FileInfo.fromJson(element));
         }
       }
+      LOGGER.debug("Loaded {} files", files.size());
     } catch (IOException e) {
-      Tramways.LOGGER.warn("An IOException occurred whilst reading the files database", e);
+      LOGGER.warn("An IOException occurred whilst reading the files database", e);
     }
   }
 
@@ -91,7 +101,17 @@ public class ServerFileManager extends AbstractFileManager {
   @Override
   protected void onFilesChange() {
     dirty = true;
-    CatnipServices.NETWORK.sendToAllClients(new DatabaseSyncPacket(files));
+    sync = true;
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+
+    if (sync) {
+      sync = false;
+      CatnipServices.NETWORK.sendToAllClients(new DatabaseSyncPacket(files));
+    }
   }
 
   public void save() {
@@ -104,8 +124,9 @@ public class ServerFileManager extends AbstractFileManager {
         GSON.toJson(array, writer);
 
         dirty = false;
+        LOGGER.debug("Saved");
       } catch (IOException e) {
-        Tramways.LOGGER.warn("An IOException occurred whilst writing the files database", e);
+        LOGGER.warn("An IOException occurred whilst writing the files database", e);
       }
     }
   }
@@ -118,6 +139,7 @@ public class ServerFileManager extends AbstractFileManager {
         if (!other.ownerId().equals(player.getGameProfile().getId()) && !player.hasPermissions(2)) break;
 
         it.set(info.copyWithName(newName));
+        LOGGER.debug("{} renamed file {} -> {}", player.getGameProfile().getName(), other.name(), newName);
         onFilesChange();
         break;
       }
@@ -133,6 +155,7 @@ public class ServerFileManager extends AbstractFileManager {
 
         other.getRealLocation(getFolder()).delete();
         it.remove();
+        LOGGER.debug("{} deleted file {}", player.getGameProfile().getName(), other.name());
         onFilesChange();
         break;
       }

@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.config.TConfigs;
 import purplecreate.tramways.content.announcements.network.BidirectionalPacket;
@@ -31,6 +32,7 @@ public abstract class AbstractFileManager {
   protected int index = 0;
 
   public abstract File getFolder();
+  protected abstract Logger getLogger();
   protected abstract <T extends BidirectionalPacket<?, ?>> void send(Recipient recipient, T message);
 
   public boolean isInitialized() {
@@ -46,12 +48,16 @@ public abstract class AbstractFileManager {
     initialized = true;
     getFolder().mkdirs();
     onInit();
+
+    getLogger().debug("Initialized file manager {}", getFolder().getAbsolutePath());
   }
 
   public void destroy() {
     if (destroyed) throw new RuntimeException("Already destroyed");
     destroyed = true;
     onDestroy();
+
+    getLogger().debug("Destroyed file manager");
   }
 
   public void tick() {
@@ -80,13 +86,15 @@ public abstract class AbstractFileManager {
       InputStream stream = new FileInputStream(info.getRealLocation(getFolder()));
       startTransmitting(player, info, stream, false);
     } catch (IOException e) {
-      Tramways.LOGGER.warn("An IOException occurred whilst trying to read from {}", info.name(), e);
+      getLogger().warn("An IOException occurred whilst trying to read from \"{}\"", info.name(), e);
     }
   }
 
   public void startTransmitting(@Nullable Player player, FileInfo info, InputStream stream, boolean adminMode) {
     UUID playerId = player == null ? null : player.getGameProfile().getId();
     Recipient recipient = new Recipient(playerId, index++);
+
+    getLogger().debug("[stream {}] Started transmitting file \"{}\" to {}", recipient, info.name(), player == null ? "server" : player.getGameProfile().getName());
 
     onTransmissionStatusChange(recipient, info, TransmissionStatus.QUEUED, Component.empty());
     transmissionStatus.put(recipient, TransmissionStatus.QUEUED);
@@ -103,6 +111,8 @@ public abstract class AbstractFileManager {
 
     FileInfo info = transmittingInfo.get(recipient);
     if (info == null) return;
+
+    getLogger().debug("[stream {}] Transmission status changed to {}", recipient, status);
 
     onTransmissionStatusChange(recipient, info, status, details);
     transmissionStatus.put(recipient, status);
@@ -141,8 +151,10 @@ public abstract class AbstractFileManager {
 
         transmittingOffset.put(recipient, offset + chunk.length);
         send(recipient, new TransmitChunkPacket(recipient.index, offset, chunk));
+
+        getLogger().debug("[stream {}] Transmitted {} bytes", recipient, length);
       } catch (IOException e) {
-        Tramways.LOGGER.warn("An IOException occurred whilst transmitting from an InputStream", e);
+        getLogger().warn("An IOException occurred whilst transmitting from an InputStream", e);
       }
     }
   }
@@ -157,7 +169,7 @@ public abstract class AbstractFileManager {
       try {
         stream.close();
       } catch (IOException e) {
-        Tramways.LOGGER.warn("An IOException occurred whilst closing a transmission", e);
+        getLogger().warn("An IOException occurred whilst closing a transmission", e);
       }
     }
   }
@@ -201,6 +213,7 @@ public abstract class AbstractFileManager {
     }
 
     if (rejectionReason != null) {
+      getLogger().debug("[stream {}] Rejected stream of file \"{}\" from {}: {}", recipient, info.name(), player == null ? "server" : player.getGameProfile().getName(), rejectionReason.getString());
       send(recipient, new UpdateStatusPacket(id, TransmissionStatus.FAILED, rejectionReason));
       return;
     }
@@ -208,6 +221,7 @@ public abstract class AbstractFileManager {
     receiving.put(recipient, new byte[info.fileSize()]);
     receivingInfo.put(recipient, info.copyWithPlayer(player));
     receivedLength.put(recipient, 0);
+    getLogger().debug("[stream {}] Accepted stream of file \"{}\" from {}", recipient, info.name(), player == null ? "server" : player.getGameProfile().getName());
     send(recipient, new UpdateStatusPacket(id, TransmissionStatus.PROGRESSING, Component.literal("0%")));
   }
 
@@ -237,6 +251,7 @@ public abstract class AbstractFileManager {
     receivedLength.put(recipient, length);
 
     int percentage = Mth.floor((length / (double)info.fileSize()) * 100);
+    getLogger().debug("[stream {}] Received {} bytes", recipient, chunk.length);
     send(recipient, new UpdateStatusPacket(id, TransmissionStatus.PROGRESSING, Component.literal(percentage + "%")));
   }
 
@@ -244,7 +259,7 @@ public abstract class AbstractFileManager {
     byte[] calculatedIntegrity = info.integrityType().get().digest(buffer);
     if (!Arrays.equals(info.integrity(), calculatedIntegrity)) {
       send(recipient, new UpdateStatusPacket(recipient.index, TransmissionStatus.FAILED, Tramways.translatable("announcements.file_manager.details.corrupted")));
-      Tramways.LOGGER.warn("Received file corrupted");
+      getLogger().warn("Received file corrupted");
       return;
     }
 
@@ -252,7 +267,7 @@ public abstract class AbstractFileManager {
       stream.write(buffer);
     } catch (IOException e) {
       send(recipient, new UpdateStatusPacket(recipient.index, TransmissionStatus.FAILED, Tramways.translatable("announcements.file_manager.details.internal_error")));
-      Tramways.LOGGER.warn("An IOException occurred whilst writing to {}", info.name(), e);
+      getLogger().warn("An IOException occurred whilst writing to \"{}\"", info.name(), e);
       return;
     }
 
@@ -271,7 +286,8 @@ public abstract class AbstractFileManager {
 
     @Override
     public String toString() {
-      return playerId + ":" + index;
+      if (playerId == null) return "" + index;
+      return playerId.toString().substring(0, 5) + ":" + index;
     }
   }
 }
