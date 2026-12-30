@@ -237,12 +237,22 @@ public class SoundEngine {
   }
 
   public static void clean() {
+    if (PREVIEW != null) {
+      PREVIEW.destroy();
+    }
+
     for (ChannelHolder h : STATION_CHANNELS.values())
       h.channel.destroy();
 
     for (List<TrainChannelHolder> channels : TRAIN_CHANNELS.values())
       for (TrainChannelHolder h : channels)
         h.channel.destroy();
+
+    PREVIEW = null;
+    STATION_QUEUE.clear();
+    STATION_CHANNELS.clear();
+    TRAIN_QUEUE.clear();
+    TRAIN_CHANNELS.clear();
   }
 
   private record TrainPos(
