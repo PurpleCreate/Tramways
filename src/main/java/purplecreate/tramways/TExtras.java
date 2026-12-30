@@ -91,7 +91,7 @@ public class TExtras {
         });
       }
 
-      if (CreateBuiltInRegistries.DISPLAY_SOURCE.containsKey(blockId)) {
+      if (CreateBuiltInRegistries.DISPLAY_SOURCE.containsKey(sourceId)) {
         pair.setSecond(CreateBuiltInRegistries.DISPLAY_SOURCE.get(sourceId));
       } else {
         sourceReg.addRegisterCallback(sourceId.getPath(), CreateRegistries.DISPLAY_SOURCE, source -> {
