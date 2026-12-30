@@ -1,17 +1,21 @@
 package purplecreate.tramways.content.announcements.engine.files;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import purplecreate.tramways.TNetworking;
 import purplecreate.tramways.Tramways;
 import purplecreate.tramways.content.announcements.network.BidirectionalPacket;
 import purplecreate.tramways.content.announcements.network.RequestFilesPacket;
+import org.slf4j.Logger;
 
 import java.io.File;
 import java.util.*;
 
 public class ClientFileManager extends AbstractFileManager {
+  private static final Logger LOGGER = LogUtils.getLogger();
+
   private static ClientFileManager lastInstance;
 
   private final Minecraft mc;
@@ -33,6 +37,11 @@ public class ClientFileManager extends AbstractFileManager {
   @Override
   public File getFolder() {
     return mc.gameDirectory.toPath().resolve(Tramways.ID).resolve("session_cache").toFile();
+  }
+
+  @Override
+  protected Logger getLogger() {
+    return LOGGER;
   }
 
   @Override
@@ -91,16 +100,20 @@ public class ClientFileManager extends AbstractFileManager {
         if (downloadedFiles.contains(info.getRealLocation(getFolder()).getName())) {
           this.files.add(info);
         } else {
+          LOGGER.debug("Requesting \"{}\" from server", info.name());
           toRequest.add(info.name());
         }
       }
 
+      LOGGER.debug("Requesting {}/{} files", toRequest.size(), serverFiles.size());
       TNetworking.sendToServer(new RequestFilesPacket(toRequest));
     };
 
     if (isInitialized()) {
+      LOGGER.debug("Handling sync task immediately");
       task.run();
     } else {
+      LOGGER.debug("Deferred sync task");
       initTasks.add(task);
     }
   }

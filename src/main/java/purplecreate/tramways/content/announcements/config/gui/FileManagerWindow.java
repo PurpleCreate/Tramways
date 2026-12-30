@@ -359,7 +359,7 @@ public class FileManagerWindow extends AbstractTitledWindow {
               SoundEngine.playPreview(info.fileType().createAudioStream(stream));
               setCurrentPreviewButton(this);
             } catch (IOException ex) {
-              Tramways.LOGGER.warn("An exception occurred whilst previewing {}", info.name(), ex);
+              Tramways.LOGGER.warn("An exception occurred whilst previewing \"{}\"", info.name(), ex);
             }
             return false;
           }
