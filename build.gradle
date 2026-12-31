@@ -203,8 +203,6 @@ publishMods {
   version.set(mod_version)
   changelog = file("CHANGELOG.md").text
 
-  dryRun = true
-
   curseforge {
     displayName = "${mod_version} for Forge 1.20.1"
     projectId = curseforge_id
