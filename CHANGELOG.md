@@ -1,3 +1,10 @@
-- Fix client disconnect on dedicated servers due to loading clientsided classes
-- Fix sound file database syncing issue
-- Decrease default file chunk size to below vanilla packet cap
+- Upload file dialogue now correctly filters out non-audio files
+- Attempt to fix race condition caused by mass uploading files
+- Upload buffers and download streams are cleaned up when client disconnects
+- Fix files showing up as "Uploaded by Server" on first sync
+- Fix resetting scroll when changing settings in configure variants window
+- Client announcement queues now get cleared on disconnect
+- Fix station speaker display source sometimes not initialising
+- Add automatic audio downmixing (stereo to mono conversion)
+- Pause sound engine ticking on singleplayer pause
+- Fix fast trains ignoring speed limit increase/temp speed termination signs
