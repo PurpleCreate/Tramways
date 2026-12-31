@@ -36,6 +36,8 @@ public class SoundEngine {
   private static final Map<Train, List<AudioStream>> TRAIN_QUEUE = new HashMap<>();
   private static final Map<Train, List<TrainChannelHolder>> TRAIN_CHANNELS = new HashMap<>();
 
+  private static boolean paused = false;
+
   private static float getSourceVolume(SoundSource category) {
     return category != null && category != SoundSource.MASTER
       ? Minecraft.getInstance().options.getSoundSourceVolume(category)
@@ -103,6 +105,8 @@ public class SoundEngine {
   }
 
   public static void tick() {
+    if (paused) return;
+
     THREAD.submit(() -> {
       if (PREVIEW != null) {
         PREVIEW.updateStream();
@@ -223,6 +227,8 @@ public class SoundEngine {
   }
 
   public static void pauseAll() {
+    paused = true;
+
     for (ChannelHolder h : STATION_CHANNELS.values())
       h.channel.pause();
 
@@ -232,6 +238,8 @@ public class SoundEngine {
   }
 
   public static void resumeAll() {
+    paused = false;
+
     for (ChannelHolder h : STATION_CHANNELS.values())
       h.channel.unpause();
 
@@ -241,6 +249,8 @@ public class SoundEngine {
   }
 
   public static void clean() {
+    paused = false;
+
     if (PREVIEW != null) {
       PREVIEW.destroy();
     }
