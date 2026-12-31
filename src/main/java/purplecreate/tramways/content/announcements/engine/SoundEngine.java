@@ -119,6 +119,8 @@ public class SoundEngine {
         AudioStream stream = queue.remove(0);
         if (stream == null) return;
 
+        stream = new AudioStreamDownmixer(stream);
+
         Channel channel = createChannel(stream, false, false);
         setPosition(channel, null, speakerPos);
         channel.play();
@@ -155,6 +157,8 @@ public class SoundEngine {
 
         AudioStream stream = queue.remove(0);
         if (stream == null) return;
+
+        stream = new AudioStreamDownmixer(stream);
 
         List<TrainPos> speakers = new ArrayList<>();
 
